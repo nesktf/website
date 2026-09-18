@@ -1,3 +1,7 @@
+<div class="banner-container">
+  <img src="/image/banner.png" />
+</div>
+
 <div class="card">
   <h2 class="card-title">Welcome to my website</h2>
   <div class="welcome-card card-content">
@@ -32,6 +36,7 @@
   </div>
 </div>
 
+<!--
 <div class="card">
   <h2 class="card-title">Software Projects</h2>
   <p>Some programming projects that i work or have worked on. You can find a complete list in the <a href="/projects">projects</a> page.</p>
@@ -76,11 +81,24 @@
 
   </div>
 </div>
+-->
 
-<div id="visit-counter"class="card">
+<div id="meta" class="card">
   <h2>Visit counter</h2>
-  <div id="moe-counter" class="img-cont">
+  <div id="moe-counte" class="img-cont">
     <p>Loading counter...</p>
     <noscript><p>Please enable JavaScript to view the visit counter!</p></noscript>
   </div>
+  <h2>Website changelog</h2>
+  <% if (versions and type(versions) == "table") then %>
+    <ul>
+      <% for _, detail in pairs(versions) do %>
+        <li>
+          <a href="/meta#<%= detail.ver %>"><%= detail.date %>: <%= detail.title %></a>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p>None :c</p>
+  <% end %>
 </div>

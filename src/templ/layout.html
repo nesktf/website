@@ -25,11 +25,10 @@
           <a href="/">nesktf</a>
         </div>
         <ul class="navbar-links">
-          <li><a href="/">Home</a></li>
-          <li><a href="/about">About</a></li>
-          <li><a href="/projects">Projects</a></li>
-          <li><a href="/blog">Blog</a></li>
-          <li><a href="/pages">Pages</a></li>
+          <li><a href="/pages">/random</a></li>
+          <li><a href="/projects">/projects</a></li>
+          <li><a href="/blog">/articles</a></li>
+          <li><a href="/about">/about-me</a></li>
         </ul>
       </nav>
     </header>
@@ -41,6 +40,7 @@
 
       <% if (disable_sidebar) then %>
       <% else %>
+          <!--
         <aside class="sidebar">
           <div class="sidebar-card sidebar-links">
             <h2>Website changelog</h2>
@@ -67,12 +67,12 @@
             </div>
           </div>
         </aside>
+          -->
       <% end %>
     </div>
 
     <footer class="main-footer">
       <p><a href="https://github.com/nesktf/website">Source Code</a></p>
-      <p> Compiled at <%= comp_date %> </p>
     </footer>
   </body>
   <script type="module">import main from "main"; main("<%= page_name %>");</script>

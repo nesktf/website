@@ -1,6 +1,6 @@
 (local {: cat/ : split-ext} (require :util))
 (local {: file-op} (require :fs))
-(local {: tex-compile : html-highlight-code} (require :compiler))
+(local {: html-highlight-code} (require :compiler))
 
 (λ blog-links [entries]
   "Get blog links with format `{:name <string> :url <string> :date <epoch> :tags <string[]>}`"
@@ -93,6 +93,6 @@
     (md-content:gsub "```([^%s]*)%s([^%`]*)```"
                      #(html-highlight-code paths.script paths.cache $1 $2)))
 
-  (-> content (inject-latex) (highlight-code)))
+  (-> content (highlight-code)))
 
 {: blog-links : blog-post : blog-pre}

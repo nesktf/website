@@ -35,7 +35,10 @@
 
   (fn make-index-args []
     (let [{:blog blog_entries :proj projects} previews]
-      {: blog_entries : projects :epoch_to_str epoch-to-str}))
+      {: blog_entries
+       : projects
+       :epoch_to_str epoch-to-str
+       :versions (truncate-list version-data.versions 5)}))
 
   (local pages [;; Index
                 {:name "index"

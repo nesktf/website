@@ -1,13 +1,16 @@
 :root {
-  --bg-1: #232539;
-  --bg-2: #131529;
+  --bg-1: #151B2EDF;
+  --bg-2: #0F121FDF;
   --bg-3: #111;
   --bg-4: #333549;
-  --border-1: #C8C9DF;
-  --border-2: #DDD;
+  --bg-5: #151B2E;
+  --border-1: #0F121F;
+  --border-2: #282F44;
   --border-3: #CCC;
+  --border-4: #777;
   --link-1: #007BFF;
   --text-1: #F1F1F1;
   --text-2: #555;
   --text-3: #C8C9DF;
 }
+

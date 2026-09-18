@@ -1,5 +1,5 @@
 (local {: load-versions} (require :fs))
-(local {: epoch-to-str : cat/ } (require :util))
+(local {: epoch-to-str : cat/} (require :util))
 (local {: et-create-ctx} (require :compiler))
 (local {: load-pages : fill-page-layout} (require :pages))
 (local {: file-op : write-page-tree!} (require :fs))
