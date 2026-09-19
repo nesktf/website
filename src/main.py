@@ -1,5 +1,6 @@
 from argparse import ArgumentParser
-from data import DataManager
+from data import DataLoader
+from templ import TemplateRenderer
 
 
 def main():
@@ -7,23 +8,19 @@ def main():
         prog="website-compiler",
         description="Thing for compiling the website",
     )
-    parser.add_argument("-d", "--data", default="data")
+    parser.add_argument("-d", "--datadir", default="data")
 
     args = parser.parse_args()
-    data_path = args.data
+    data_path = args.datadir
 
-    m = DataManager(data_path)
-    versions = m.load_version_file()
-    for v in versions.entries:
-        print(f"Ver: {v.title} {v.version}")
-
-    projects = m.load_project_files()
-    for project in projects:
-        print(f"Project: {project.name} {project.image_path}")
-
-    posts = m.load_post_files()
-    for post in posts:
-        print(f"Post: {post.title}")
+    m = DataLoader(data_path)
+    r = TemplateRenderer()
+    # posts = m.load_post_files()
+    # print(r.render_post("/blog/", posts[3]), "title")
+    # versions = m.load_version_file()
+    # print(r.render_meta(versions))
+    # proj = m.load_project_files()
+    # print(r.render_project(proj[0]))
 
 
 if __name__ == "__main__":

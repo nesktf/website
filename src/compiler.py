@@ -1,5 +1,5 @@
 import re
-from markdown import markdown
+from markdown import Markdown
 from markdown.preprocessors import Preprocessor
 from markdown.extensions import Extension
 from pygments import highlight
@@ -34,12 +34,12 @@ class PygmentsHighlight(Preprocessor):
             return get_lexer_by_name("text")
 
     def run(self, lines: list[str]) -> list[str]:
+
         def replace(match) -> str:
             lang = match.group(1)
             code = match.group(2)
             lexer = PygmentsHighlight.find_lexer(lang, code)
             highlighted_html = highlight(code, lexer, self.formatter)
-            print(highlighted_html)
             return self.md.htmlStash.store(highlighted_html)
 
         return self.BLOCK_MATCH.sub(replace, "\n".join(lines)).split("\n")
@@ -59,20 +59,19 @@ class DirReplace(Preprocessor):
         return out
 
 
-@dataclass
-class MarkdownArgs:
-    dir_path: str
-
-
 class MarkdownParser:
-    def parse(contents: str, opts: MarkdownArgs) -> str:
+    def __init__(self, dir_path: Optional[str] = None):
+        self.dir_path = dir_path if dir_path else ""
+
+    def parse(self, contents: str) -> str:
+        dir_path = self.dir_path
+
         class FunnyExtension(Extension):
             def extendMarkdown(self, md: Markdown):
-                md.preprocessors.register(
-                    DirReplace(md, opts.dir_path), "dir_replace", 30
-                )
+                md.preprocessors.register(DirReplace(md, dir_path), "dir_replace", 30)
                 md.preprocessors.register(
                     PygmentsHighlight(md), "pygments_highlight", 25
                 )
 
-        return markdown(content, extensions=[FunnyExtension()])
+        m = Markdown(extensions=[FunnyExtension()])
+        return m.convert(contents)

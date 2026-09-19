@@ -1,0 +1,13 @@
+<div id="md-content" class="card">
+  <div class="card-header">
+    <h1>{{title}}</h1>
+    <p>{{subtitle}}</p>
+    <ul>
+      <li><p>Published @ {{date_created}} / Modified @ {{date_modified}}</p></li>
+      {% for tag in tags %}
+        <li><p>{{tag}}</p></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {{content}}
+</div>

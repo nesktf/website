@@ -26,6 +26,7 @@ class PostData:
 @dataclass
 class ProjectData:
     priority: int
+    id: str
     name: str
     desc: str
     lang: list[str]
@@ -49,7 +50,7 @@ class VersionData:
     entries: list[VersionEntry]
 
 
-class DataManager:
+class DataLoader:
     POST_HEADER_MATCH = re.compile(r"^\+\+\+(.*?)^\+\+\+(.*)", re.MULTILINE | re.DOTALL)
     data_root: str
 
@@ -111,11 +112,13 @@ class DataManager:
 
         def parse_project(dir_path: str, filename: str) -> ProjectData:
             path = os.path.join(dir_path, filename)
+            name = filename.split("-")
             with open(path, "r") as f:
                 content = toml_load(f.read())
                 proj = content["PROJECT"]
             return ProjectData(
-                priority=int(filename.split("-")[0]),
+                priority=int(name[0]),
+                id=name[1].split(".")[0],
                 name=proj["name"],
                 desc=proj["desc"],
                 lang=proj["lang"],
@@ -151,8 +154,8 @@ class DataManager:
             data = toml_load(f.read())
             for k, v in data.items():
                 if k == "TODO":
-                    for item in v:
-                        todo.append(v)
+                    for item in v["todo"]:
+                        todo.append(item)
                 else:
                     append_entry(k, v)
 
