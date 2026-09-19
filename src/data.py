@@ -1,0 +1,159 @@
+import os
+import re
+from tomllib import loads as toml_load
+from dataclasses import dataclass
+from typing import Optional
+from enum import Enum
+
+
+class PostCategory(Enum):
+    DEFAULT = 1
+
+
+@dataclass
+class PostData:
+    created: int
+    modified: int
+    title: str
+    subtitle: Optional[str]
+    tags: list[string]
+    slug: str
+    category: PostCategory
+    contents: string
+    files: list[str]
+
+
+@dataclass
+class ProjectData:
+    priority: int
+    name: str
+    desc: str
+    lang: list[str]
+    lic: Optional[str]
+    repo: Optional[str]
+    image_path: Optional[str]
+    image_desc: Optional[str]
+
+
+@dataclass
+class VersionEntry:
+    timestamp: int
+    version: str
+    title: str
+    changes: list[str]
+
+
+@dataclass
+class VersionData:
+    todo: list[str]
+    entries: list[VersionEntry]
+
+
+class DataManager:
+    POST_HEADER_MATCH = re.compile(r"^\+\+\+(.*?)^\+\+\+(.*)", re.MULTILINE | re.DOTALL)
+    data_root: str
+
+    def __init__(self, data_root: str):
+        self.data_root = data_root
+
+    def load_post_files(self) -> list[PostData]:
+        def filter_files(content: str, root: str, paths: list[str]) -> list[str]:
+            ret = []
+            for path in paths:
+                if content.find(path):
+                    ret.append(os.path.join(root, path))
+            return ret
+
+        def parse_post(root: str, dir_files: list[str]) -> PostData:
+            raw_content = ""
+            post_files = []
+            modified_date = None
+            for filename in dir_files:
+                path = os.path.join(root, filename)
+                if filename == "index.md":
+                    modified_date = int(os.path.getmtime(path))
+                    with open(path, "r") as f:
+                        raw_content = f.read()
+                else:
+                    post_files.append(filename)
+            header_raw = self.POST_HEADER_MATCH.match(raw_content)
+            assert header_raw
+            header = toml_load(header_raw.group(1))["BLOG_ENTRY"]
+            created = header["timestamp"]
+            contents = header_raw.group(2).strip()
+            return PostData(
+                created=created,
+                modified=(modified_date if modified_date else created),
+                title=header["title"],
+                subtitle=header["subtitle"],
+                tags=header["tags"],
+                slug=header["slug"],
+                category=PostCategory.DEFAULT,
+                contents=contents,
+                files=filter_files(contents, root, post_files),
+            )
+
+        ret = []
+        post_dir = os.path.join(self.data_root, "blog")
+        for root, dirs, _ in os.walk(post_dir):
+            if root != post_dir:
+                continue
+            for dir_path in dirs:
+                root = os.path.join(post_dir, dir_path)
+                for _, _, files in os.walk(root):
+                    ret.append(parse_post(root, files))
+
+        ret.sort(key=lambda x: x.created, reverse=True)
+        return ret
+
+    def load_project_files(self) -> list[ProjectData]:
+        proj_dir = os.path.join(self.data_root, "projects")
+
+        def parse_project(dir_path: str, filename: str) -> ProjectData:
+            path = os.path.join(dir_path, filename)
+            with open(path, "r") as f:
+                content = toml_load(f.read())
+                proj = content["PROJECT"]
+            return ProjectData(
+                priority=int(filename.split("-")[0]),
+                name=proj["name"],
+                desc=proj["desc"],
+                lang=proj["lang"],
+                lic=(proj["license"] if "license" in proj else None),
+                repo=(proj["repo"] if "repo" in proj else None),
+                image_desc=(proj["name"] if "name" in proj else None),
+                image_path=None,
+            )
+
+        ret = []
+        for root, dirs, files in os.walk(proj_dir):
+            for f in files:
+                if f.endswith("toml"):
+                    ret.append(parse_project(proj_dir, f))
+        ret.sort(key=lambda x: x.priority)
+        return ret
+
+    def load_version_file(self) -> VersionData:
+        todo = []
+        entries = []
+
+        def append_entry(k, v):
+            entries.append(
+                VersionEntry(
+                    timestamp=v["timestamp"],
+                    version=k,
+                    title=v["title"],
+                    changes=v["changes"],
+                )
+            )
+
+        with open(os.path.join(self.data_root, "version.toml"), "r") as f:
+            data = toml_load(f.read())
+            for k, v in data.items():
+                if k == "TODO":
+                    for item in v:
+                        todo.append(v)
+                else:
+                    append_entry(k, v)
+
+        return VersionData(todo=todo, entries=entries)
