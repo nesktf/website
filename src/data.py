@@ -16,10 +16,10 @@ class PostData:
     modified: int
     title: str
     subtitle: Optional[str]
-    tags: list[string]
+    tags: list[str]
     slug: str
     category: PostCategory
-    contents: string
+    contents: str
     files: list[str]
 
 

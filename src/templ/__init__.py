@@ -1,9 +1,8 @@
 import os
 from jinja2 import Environment, BaseLoader, TemplateNotFound, select_autoescape
 from data import PostData, ProjectData, VersionData, VersionEntry
-from compiler import MarkdownParser
 from datetime import datetime
-from typing import Optional
+from typing import Optional, Protocol
 from dataclasses import dataclass
 
 
@@ -23,13 +22,10 @@ class TemplateLoader(BaseLoader):
         return source, path, lambda: mtime == os.path.getmtime(path)
 
 
-def sanitize_prefix(url_prefix: str) -> str:
-    ret = "" + url_prefix
-    if not url_prefix.startswith("/"):
-        ret = "/" + url_prefix
-    if url_prefix.endswith("/"):
-        ret = ret[:-1]
-    return ret
+class ContentParser(Protocol):
+    def parse_content(self, content: str) -> str: ...
+
+    def format_title(self) -> str: ...
 
 
 class TemplateRenderer:
@@ -56,12 +52,10 @@ class TemplateRenderer:
             "templ_layout", main_content=main_content, title=title
         )
 
-    def render_post(self, url_prefix: str, post: PostData) -> str:
-        prefix = sanitize_prefix(url_prefix)
-        m = MarkdownParser(dir_path=f"{prefix}/{post.slug}")
+    def render_post(self, parser: ContentParser, post: PostData) -> str:
         date_created = datetime.fromtimestamp(post.created)
         date_modified = datetime.fromtimestamp(post.modified)
-        content = m.parse(post.contents)
+        content = parser.parse(post.contents)
         return self.render_template(
             "templ_blog_entry",
             title=post.title,
@@ -72,9 +66,7 @@ class TemplateRenderer:
             content=content,
         )
 
-    def render_meta(self, data: VersionData) -> str:
-        m = MarkdownParser()
-
+    def render_meta(self, parser: ContentParser, data: VersionData) -> str:
         @dataclass
         class MetaVersion:
             date: str
@@ -87,24 +79,23 @@ class TemplateRenderer:
                 date=datetime.fromtimestamp(v.timestamp).strftime("%Y-%m-%d"),
                 number=v.version,
                 title=v.title,
-                changes=map(lambda c: m.parse(c), v.changes),
+                changes=map(lambda c: parser.parse(c), v.changes),
             )
 
         todo = None
         if len(data.todo) > 0:
-            todo = map(lambda t: m.parse(t), data.todo)
+            todo = map(lambda t: parser.parse(t), data.todo)
 
         return self.render_template(
             "templ_meta", todo=todo, versions=map(map_versions, data.entries)
         )
 
-    def render_project(self, data: ProjectData) -> str:
-        m = MarkdownParser()
+    def render_project(self, parser: ContentParser, data: ProjectData) -> str:
         return self.render_template(
             "templ_project",
             proj_id=data.id,
             proj_name=data.name,
-            desc=m.parse(data.desc),
+            desc=parser.parse(data.desc),
             repo=data.repo,
             lic=data.lic,
             langs=data.lang,
