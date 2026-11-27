@@ -1,48 +1,128 @@
-from templ import TemplateRenderer
+import hashlib
+import os
+import shutil
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Optional, Protocol
+
+from templ import TemplateRenderer
 
 
-class PageGenerator(Protocol):
-    def get_route(self) -> str: ...
-    def get_files(self) -> list[CopyFile]: ...
-    def generate(self, t: TemplateRenderer) -> HtmlContent: ...
+@dataclass
+class CopyFile:
+    path: str
+
+
+@dataclass
+class HtmlContent:
+    route: str
+    content: str
+
 
 @dataclass
 class ImageEntry:
     path: str
+    url: str
+
 
 class ImageStash:
+    url_prefix: str
+    stash_dir: str
     images: dict[str, ImageEntry]
 
-    def __init__(self):
-        self.images = {}
+    def __init__(self, output_root: str, url_prefix: str = "/image/stash"):
+        self.url_prefix = url_prefix
+        self.stash_dir = os.path.join(output_root, url_prefix.lstrip("/"))
+        self.images: dict[str, ImageEntry] = {}
+        os.makedirs(self.stash_dir, exist_ok=True)
 
-    def store(path: str):
-    
+    def store(self, path: str) -> str:
+        key = os.path.abspath(path)
+        if key in self.images:
+            return self.images[key].url
+
+        digest = hashlib.sha256()
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                digest.update(chunk)
+
+        name = f"{digest.hexdigest()}{os.path.splitext(path)[1].lower()}"
+        dest = os.path.join(self.stash_dir, name)
+        if not os.path.exists(dest):
+            shutil.copyfile(path, dest)
+
+        url = f"{self.url_prefix}/{name}"
+        self.images[key] = ImageEntry(path=path, url=url)
+        return url
+
+
+@dataclass
+class BuildContext:
+    templates: TemplateRenderer
+    stash: ImageStash
+
+
+class PageGenerator(Protocol):
+    route: str
+    filename: str
+
+    def files(self) -> list[CopyFile]: ...
+
+    def generate(self, ctx: BuildContext) -> HtmlContent: ...
+
+
+def route_to_path(output_root: str, route: str, filename: str = "index.html") -> str:
+    route = "/" + route.strip("/")
+    if ".." in route.split("/"):
+        raise ValueError(f"Unsafe route: {route}")
+    if os.path.isabs(filename) or ".." in filename.split("/"):
+        raise ValueError(f"Unsafe output filename: {filename}")
+    if route == "/":
+        return os.path.join(output_root, filename)
+    return os.path.join(output_root, route.lstrip("/"), filename)
+
 
 class ServerBuilder:
     generators: list[PageGenerator]
     template_dir: Optional[str]
 
-    def __init__(self, template_Dir: Optional[str] = None):
-        self.generators = []
+    def __init__(self, template_dir: Optional[str] = None):
+        self.generators: list[PageGenerator] = []
+        self.template_dir = template_dir
 
-    def add_generator(self, gen: PageGenerator):
+    def add_generator(self, gen: PageGenerator) -> ServerBuilder:
         self.generators.append(gen)
         return self
-    
 
-    def build(self, output_path: str):
-        tr = TemplateRenderer(template_dir=self.template_dir)
-        images = ImageStash()
+    def build(self, output_path: str, static_dir: Optional[str] = None) -> None:
+        if static_dir and os.path.isdir(static_dir):
+            shutil.copytree(static_dir, output_path, dirs_exist_ok=True)
 
-        pages = {}
-        for gen in generators:
-            route = gen.get_route()
-            print(f"Writting route '{route}'")
-            files = gen.get_files()
-            for path in files:
-                if (is_image_file(path)):
-                    images.store(path)
+        ctx = BuildContext(
+            templates=TemplateRenderer(template_dir=self.template_dir),
+            stash=ImageStash(output_path),
+        )
 
+        plans: list[tuple[PageGenerator, str]] = []
+        routes: dict[str, str] = {}
+        for gen in self.generators:
+            out_path = route_to_path(output_path, gen.route, gen.filename)
+            if out_path in routes:
+                raise ValueError(
+                    f"Route collision: '{gen.route}' and "
+                    f"'{routes[out_path]}' both write '{out_path}'"
+                )
+            routes[out_path] = gen.route
+            plans.append((gen, out_path))
+
+        for gen, out_path in plans:
+            print(f"Writing route '{gen.route}'")
+            content = gen.generate(ctx)
+            os.makedirs(os.path.dirname(out_path), exist_ok=True)
+            with open(out_path, "w", encoding="utf-8") as f:
+                f.write(content.content)
+            for file in gen.files():
+                dest = os.path.join(
+                    os.path.dirname(out_path), os.path.basename(file.path)
+                )
+                os.makedirs(os.path.dirname(dest), exist_ok=True)
+                shutil.copyfile(file.path, dest)

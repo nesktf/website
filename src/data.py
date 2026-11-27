@@ -5,6 +5,12 @@ from dataclasses import dataclass
 from typing import Optional
 from enum import Enum
 
+IMAGE_EXTS = {".avif", ".gif", ".jpeg", ".jpg", ".png", ".svg", ".webp"}
+
+
+def is_image_file(path: str) -> bool:
+    return os.path.splitext(path)[1].lower() in IMAGE_EXTS
+
 
 class PostCategory(Enum):
     DEFAULT = 1
@@ -21,6 +27,7 @@ class PostData:
     category: PostCategory
     contents: str
     files: list[str]
+    dir_path: str
 
 
 @dataclass
@@ -61,7 +68,7 @@ class DataLoader:
         def filter_files(content: str, root: str, paths: list[str]) -> list[str]:
             ret = []
             for path in paths:
-                if content.find(path):
+                if path in content:
                     ret.append(os.path.join(root, path))
             return ret
 
@@ -92,6 +99,7 @@ class DataLoader:
                 category=PostCategory.DEFAULT,
                 contents=contents,
                 files=filter_files(contents, root, post_files),
+                dir_path=root,
             )
 
         ret = []
@@ -110,9 +118,20 @@ class DataLoader:
     def load_project_files(self) -> list[ProjectData]:
         proj_dir = os.path.join(self.data_root, "projects")
 
-        def parse_project(dir_path: str, filename: str) -> ProjectData:
+        def parse_project(
+            dir_path: str, filename: str, siblings: list[str]
+        ) -> ProjectData:
             path = os.path.join(dir_path, filename)
+            stem = os.path.splitext(filename)[0]
             name = filename.split("-")
+            image = next(
+                (
+                    os.path.join(dir_path, f)
+                    for f in siblings
+                    if os.path.splitext(f)[0] == stem and is_image_file(f)
+                ),
+                None,
+            )
             with open(path, "r") as f:
                 content = toml_load(f.read())
                 proj = content["PROJECT"]
@@ -122,17 +141,17 @@ class DataLoader:
                 name=proj["name"],
                 desc=proj["desc"],
                 lang=proj["lang"],
-                lic=(proj["license"] if "license" in proj else None),
-                repo=(proj["repo"] if "repo" in proj else None),
-                image_desc=(proj["name"] if "name" in proj else None),
-                image_path=None,
+                lic=proj.get("license"),
+                repo=proj.get("repo"),
+                image_desc=proj.get("image_desc"),
+                image_path=image,
             )
 
         ret = []
         for root, dirs, files in os.walk(proj_dir):
             for f in files:
                 if f.endswith("toml"):
-                    ret.append(parse_project(proj_dir, f))
+                    ret.append(parse_project(proj_dir, f, files))
         ret.sort(key=lambda x: x.priority)
         return ret
 
@@ -154,8 +173,9 @@ class DataLoader:
             data = toml_load(f.read())
             for k, v in data.items():
                 if k == "TODO":
-                    for item in v["todo"]:
-                        todo.append(item)
+                    todo = v["todo"].copy()
+                    # for item in v["todo"]:
+                    #    todo.append(item)
                 else:
                     append_entry(k, v)
 

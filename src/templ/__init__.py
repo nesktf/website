@@ -47,9 +47,12 @@ class TemplateRenderer:
         template = self.env.get_template(name)
         return template.render(**kwargs)
 
-    def render_layout(self, main_content: str, title: str) -> str:
+    def render_layout(self, main_content: str, title: str, page_name: str = "") -> str:
         return self.render_template(
-            "templ_layout", main_content=main_content, title=title
+            "templ_layout",
+            main_content=main_content,
+            title=title,
+            page_name=page_name,
         )
 
     def render_post(self, parser: ContentParser, post: PostData) -> str:

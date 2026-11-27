@@ -6,8 +6,7 @@ from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexer import Lexer
 from pygments.lexers import get_lexer_by_name, guess_lexer
-from typing import Optional
-from dataclasses import dataclass
+from typing import Callable, Optional
 
 
 class PygmentsHighlight(Preprocessor):
@@ -46,29 +45,30 @@ class PygmentsHighlight(Preprocessor):
 
 
 class DirReplace(Preprocessor):
-    dir_path: str
+    # path relative to %%DIR%% -> final URL
+    DIR_MATCH = re.compile(r"%%DIR%%/([^\s)\"'<>]+)")
 
-    def __init__(self, md: Markdown, dir_path: str):
+    def __init__(self, md: Markdown, resolve: Callable[[str], str]):
         super().__init__(md)
-        self.dir_path = dir_path
+        self.resolve = resolve
 
     def run(self, lines: list[str]) -> list[str]:
-        out = []
-        for line in lines:
-            out.append(line.replace("%%DIR%%", self.dir_path))
-        return out
+        return [
+            self.DIR_MATCH.sub(lambda m: self.resolve(m.group(1)), line)
+            for line in lines
+        ]
 
 
 class MarkdownParser:
-    def __init__(self, dir_path: Optional[str] = None):
-        self.dir_path = dir_path if dir_path else ""
+    def __init__(self, resolve: Optional[Callable[[str], str]] = None):
+        self.resolve = resolve if resolve else (lambda _name: "")
 
     def parse(self, contents: str) -> str:
-        dir_path = self.dir_path
+        resolve = self.resolve
 
         class FunnyExtension(Extension):
             def extendMarkdown(self, md: Markdown):
-                md.preprocessors.register(DirReplace(md, dir_path), "dir_replace", 30)
+                md.preprocessors.register(DirReplace(md, resolve), "dir_replace", 30)
                 md.preprocessors.register(
                     PygmentsHighlight(md), "pygments_highlight", 25
                 )

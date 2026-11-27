@@ -1,35 +1,55 @@
-from compiler import MarkdownParser
+import json
+import os
+from dataclasses import dataclass
 from datetime import datetime
-from server import HtmlContent, CopyFile
+from typing import Any, Optional
+
+from compiler import MarkdownParser
+from data import PostData, ProjectData, VersionData, VersionEntry, is_image_file
+from server import BuildContext, CopyFile, HtmlContent
 
 
 class StaticPage:
+    filename: str
     route: str
     title: str
     page: str
-    args: dict[str, any]
+    args: dict[str, Any]
+    page_name: str
 
-    def __init__(self, route: str, title: str, page: str, args: dict[str, any] = {}):
+    def __init__(
+        self,
+        route: str,
+        title: str,
+        page: str,
+        args: Optional[dict[str, Any]] = None,
+        filename: str = "index.html",
+        page_name: Optional[str] = None,
+    ):
         self.route = route
         self.title = title
         self.page = page
-        self.args = args
+        self.args = args or {}
+        self.filename = filename
+        self.page_name = page_name or page
 
-    def query_files(self) -> list[CopyFile]:
+    def files(self) -> list[CopyFile]:
         return []
 
-    def generate(self, t: TemplateRenderer) -> str:
-        page_content = t.render_template(self.page, **self.args)
-        return (t.render_layout(main_content=page_content, title=self.title),)
+    def generate(self, ctx: BuildContext) -> HtmlContent:
+        page_content = ctx.templates.render_template(self.page, **self.args)
         return HtmlContent(
             route=self.route,
+            content=ctx.templates.render_layout(
+                main_content=page_content,
+                title=self.title,
+                page_name=self.page_name,
+            ),
         )
-
-    def query_route(self) -> str:
-        return self.route
 
 
 class MetaPage:
+    filename: str
     route: str
     title: str
     data: VersionData
@@ -38,11 +58,12 @@ class MetaPage:
         self.route = route
         self.title = title
         self.data = data
+        self.filename = "index.html"
 
-    def query_files(self) -> list[CopyFile]:
+    def files(self) -> list[CopyFile]:
         return []
 
-    def generate(self, t: TemplateRenderer) -> HtmlContent:
+    def generate(self, ctx: BuildContext) -> HtmlContent:
         @dataclass
         class MetaVersion:
             date: str
@@ -50,62 +71,85 @@ class MetaPage:
             title: str
             changes: list[str]
 
-        def map_version(v: VersionEntry):
+        parser = MarkdownParser()
+
+        def map_version(v: VersionEntry) -> MetaVersion:
             return MetaVersion(
                 date=datetime.fromtimestamp(v.timestamp).strftime("%Y-%m-%d"),
                 number=v.version,
                 title=v.title,
-                changes=map(lambda c: parser.parse(c), v.changes),
+                changes=[parser.parse(c) for c in v.changes],
             )
 
-        m = MarkdownParser()
-        todo = None
-        if len(data.todo) > 0:
-            todo = map(lambda t: m.parse(t), data.todo)
-
-        card_content = t.render_template(
-            "templ_meta", todo=todo, versions=map(map_versions, data.entries)
+        todo = [parser.parse(t) for t in self.data.todo] if self.data.todo else None
+        card_content = ctx.templates.render_template(
+            "templ_meta",
+            todo=todo,
+            versions=[map_version(v) for v in self.data.entries],
         )
         return HtmlContent(
             route=self.route,
-            content=t.render_layout(main_content=card_content, title=self.title),
+            content=ctx.templates.render_layout(card_content, self.title, "meta"),
         )
 
 
 class BlogListPage:
+    filename: str
     route: str
     title: str
     posts: list[PostData]
 
     def __init__(self, route: str, title: str, posts: list[PostData]):
+        self.filename = "index.html"
         self.route = route
         self.title = title
         self.posts = posts
 
-    def query_files(self) -> list[CopyFile]:
+    def files(self) -> list[CopyFile]:
         return []
 
-    def generate(self, t: TemplateRenderer) -> HtmlContent:
+    def generate(self, ctx: BuildContext) -> HtmlContent:
+        links = [
+            {
+                "name": post.title,
+                "url": f"/blog/{post.slug}",
+                "date": datetime.fromtimestamp(post.created).strftime("%Y/%m/%d"),
+            }
+            for post in self.posts
+        ]
+        content = ctx.templates.render_template("page_blog", blog_links=links)
         return HtmlContent(
             route=self.route,
-            content="",
+            content=ctx.templates.render_layout(content, self.title, "blog"),
         )
 
 
 class BlogPostPage:
+    filename: str
     blog_root: str
     post: PostData
+    route: str
 
     def __init__(self, blog_root: str, post: PostData):
+        self.filename = "index.html"
         self.blog_root = blog_root
         self.post = post
+        self.route = f"{blog_root}/{post.slug}"
 
-    def query_files(self) -> list[CopyFile]:
-        return map(lambda p: CopyFile(path=p), self.post.files)
+    def files(self) -> list[CopyFile]:
+        return [CopyFile(path=p) for p in self.post.files if p.lower().endswith(".pdf")]
 
-    def generate(self, t: TemplateRenderer) -> HtmlContent:
-        m = MarkdownParser(dir_path="")
-        entry_card = t.render_template(
+    def generate(self, ctx: BuildContext) -> HtmlContent:
+        source_dir = self.post.dir_path
+        route = self.route
+
+        def resolve(name: str) -> str:
+            if is_image_file(name):
+                return ctx.stash.store(os.path.join(source_dir, name))
+            return f"{route}/{name}"
+
+        parser = MarkdownParser(resolve=resolve)
+        entry_card = ctx.templates.render_template(
             "templ_blog_entry",
             title=self.post.title,
             subtitle=self.post.subtitle,
@@ -113,56 +157,69 @@ class BlogPostPage:
             date_modified=datetime.fromtimestamp(self.post.modified).strftime(
                 "%Y-%m-%d"
             ),
-            tags=(post.tags if post.tags else []),
-            content=m.parse(self.post.contents),
+            tags=self.post.tags or [],
+            content=parser.parse(self.post.contents),
         )
-        return HmlContent(
-            route=f"{self.blog_root}/{self.post.slug}",
-            content=t.render_layout(main_content=entry_card, title=self.post.title),
+        return HtmlContent(
+            route=route,
+            content=ctx.templates.render_layout(
+                entry_card, self.post.title, f"blog-entry-{self.post.slug}"
+            ),
         )
 
 
 class ProjectsPage:
+    filename: str
     route: str
     title: str
     projects: list[ProjectData]
 
     def __init__(self, route: str, title: str, projects: list[ProjectData]):
+        self.filename = "index.html"
         self.route = route
         self.title = title
         self.projects = projects
 
-    def query_files(self) -> list[CopyFile]:
+    def files(self) -> list[CopyFile]:
         return []
 
-    def generate(self, t: TemplateRenderer) -> HtmlContent:
-        @dataclass(frozen=True)
-        class PageProject:
-            proj_id: str
-            proj_name: str
-            desc: str
-            repo: Optional[str]
-            lic: Optional[str]
-            langs: list[str]
-            image_src: Optional[str]
-            image_desc: Optional[str]
-
-        def map_project(data: ProjectData) -> PageProject:
-            return PageProject(
-                proj_id=data.id,
-                proj_name=data.name,
-                desc=parser.parse(data.desc),
-                repo=data.repo,
-                lic=data.lic,
-                langs=data.lang,
-                image_src=data.image_path,
-                image_desc=data.image_desc,
+    def generate(self, ctx: BuildContext) -> HtmlContent:
+        parser = MarkdownParser()
+        cards = [
+            ctx.templates.render_template(
+                "templ_project",
+                proj_id=project.id,
+                proj_name=project.name,
+                desc=parser.parse(project.desc),
+                repo=project.repo,
+                lic=project.lic,
+                langs=project.lang,
+                image_src=(
+                    ctx.stash.store(project.image_path) if project.image_path else None
+                ),
+                image_desc=project.image_desc,
             )
-
-        cards = t.render_template(
-            "page_projects", projects=map(map_project, self.projects)
-        )
+            for project in self.projects
+        ]
         return HtmlContent(
             route=self.route,
-            content=t.render_layout(main_content=cards, title=self.title),
+            content=ctx.templates.render_layout("".join(cards), self.title, "projects"),
         )
+
+
+class JsonPage:
+    filename: str
+    route: str
+    filename: str
+    data: Any
+
+    def __init__(self, route: str, filename: str, data: Any):
+        self.route = route
+        self.filename = filename
+        self.data = data
+
+    def files(self) -> list[CopyFile]:
+        return []
+
+    def generate(self, ctx: BuildContext) -> HtmlContent:
+        return HtmlContent(route=self.route, content=json.dumps(self.data))
