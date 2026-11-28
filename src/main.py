@@ -4,11 +4,13 @@ from datetime import datetime
 from data import DataLoader
 from pages import (
     BlogPostPage,
+    GalleryApiPage,
     JsonPage,
     MetaPage,
     ProjectsPage,
     StaticPage,
     build_blog_list_pages,
+    build_gallery_list_pages,
 )
 from server import PageGenerator, ServerBuilder
 
@@ -17,6 +19,7 @@ def init_routes(l: DataLoader) -> list[PageGenerator]:
     posts = l.load_post_files()
     projects = l.load_project_files()
     versions = l.load_version_file()
+    gallery_items = l.load_gallery_files()
 
     index_versions = [
         {
@@ -44,6 +47,16 @@ def init_routes(l: DataLoader) -> list[PageGenerator]:
     tags_api = [
         {"name": tag, "count": count, "url": f"/blog/{tag}/"}
         for tag, count in sorted(tag_counts.items(), key=lambda kv: (-kv[1], kv[0]))
+    ]
+    gallery_tag_counts: dict[str, int] = {}
+    for item in gallery_items:
+        for tag in item.tags or []:
+            gallery_tag_counts[tag] = gallery_tag_counts.get(tag, 0) + 1
+    gallery_tags_api = [
+        {"name": tag, "count": count, "url": f"/gallery/{tag}/"}
+        for tag, count in sorted(
+            gallery_tag_counts.items(), key=lambda kv: (-kv[1], kv[0])
+        )
     ]
     projects_api = [
         {
@@ -81,10 +94,17 @@ def init_routes(l: DataLoader) -> list[PageGenerator]:
         ProjectsPage(route="/projects", title="Projects", projects=projects),
         JsonPage(route="/api", filename="blog.json", data=blog_api),
         JsonPage(route="/api", filename="tags.json", data=tags_api),
+        GalleryApiPage(route="/api", filename="gallery.json", items=gallery_items),
+        JsonPage(route="/api", filename="gallery-tags.json", data=gallery_tags_api),
         JsonPage(route="/api", filename="projects.json", data=projects_api),
     ]
     routes.extend(
         build_blog_list_pages(blog_root="/blog", title="Blog entries", posts=posts)
+    )
+    routes.extend(
+        build_gallery_list_pages(
+            gallery_root="/gallery", title="Gallery", items=gallery_items
+        )
     )
     for post in posts:
         routes.append(BlogPostPage(blog_root="/blog", post=post))

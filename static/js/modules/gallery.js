@@ -12,21 +12,8 @@ function parseManifest(manifestElem) {
   }
 }
 
-export function initGallery(root = document) {
-  const manifestElem = root.querySelector("script[data-gallery-manifest]");
-  if (!manifestElem) {
-    return null;
-  }
-
-  const items = parseManifest(manifestElem);
-  if (items.length === 0) {
-    return null;
-  }
-
-  const openButtons = Array.from(root.querySelectorAll("[data-gallery-open]"));
-  for (const btn of openButtons) {
-    btn.hidden = false;
-  }
+export function createGalleryModal(initialItems = [], { tagUrlPrefix = "/gallery/", onTagClick = null } = {}) {
+  let items = Array.isArray(initialItems) ? initialItems.slice() : [];
 
   const modal = document.createElement("div");
   modal.className = "gallery-modal";
@@ -41,8 +28,10 @@ export function initGallery(root = document) {
         <span class="gallery-counter"></span>
         <button type="button" class="post-tag gallery-close" aria-label="Close gallery">×</button>
       </div>
+      <h3 class="gallery-modal-title" hidden></h3>
       <div class="gallery-stage"></div>
       <p class="gallery-caption" hidden></p>
+      <div class="post-tags gallery-modal-tags" hidden></div>
       <div class="gallery-controls">
         <button type="button" class="post-tag gallery-prev">&lt; Prev</button>
         <button type="button" class="post-tag gallery-next">Next &gt;</button>
@@ -53,15 +42,13 @@ export function initGallery(root = document) {
 
   const counterElem = modal.querySelector(".gallery-counter");
   const closeBtn = modal.querySelector(".gallery-close");
+  const titleElem = modal.querySelector(".gallery-modal-title");
   const stageElem = modal.querySelector(".gallery-stage");
   const captionElem = modal.querySelector(".gallery-caption");
+  const tagsElem = modal.querySelector(".gallery-modal-tags");
   const controlsElem = modal.querySelector(".gallery-controls");
   const prevBtn = modal.querySelector(".gallery-prev");
   const nextBtn = modal.querySelector(".gallery-next");
-
-  if (items.length <= 1) {
-    controlsElem.hidden = true;
-  }
 
   let lastIndex = 0;
   let isOpen = false;
@@ -73,9 +60,17 @@ export function initGallery(root = document) {
     }
   };
 
+  const updateControlsVisibility = () => {
+    controlsElem.hidden = items.length <= 1;
+  };
+  updateControlsVisibility();
+
   const renderSlide = (index) => {
     stopActiveVideo();
     const item = items[index];
+    if (!item) {
+      return;
+    }
     stageElem.innerHTML = "";
 
     if (item.type === "video") {
@@ -94,7 +89,7 @@ export function initGallery(root = document) {
       const img = document.createElement("img");
       img.className = "gallery-media";
       img.src = item.src;
-      img.alt = item.alt || "";
+      img.alt = item.alt || item.title || "";
       if (item.title) {
         img.title = item.title;
       }
@@ -102,19 +97,61 @@ export function initGallery(root = document) {
     }
 
     counterElem.textContent = `${index + 1} / ${items.length}`;
-    if (item.title) {
-      captionElem.textContent = item.title;
-      captionElem.hidden = false;
+
+    const hasDesc = typeof item.desc === "string" && item.desc.length > 0;
+    const hasTags = Array.isArray(item.tags) && item.tags.length > 0;
+    if (hasDesc || hasTags) {
+      if (item.title) {
+        titleElem.textContent = item.title;
+        titleElem.hidden = false;
+      } else {
+        titleElem.textContent = "";
+        titleElem.hidden = true;
+      }
+      if (hasDesc) {
+        captionElem.textContent = item.desc;
+        captionElem.hidden = false;
+      } else {
+        captionElem.textContent = "";
+        captionElem.hidden = true;
+      }
     } else {
-      captionElem.textContent = "";
-      captionElem.hidden = true;
+      titleElem.textContent = "";
+      titleElem.hidden = true;
+      if (item.title) {
+        captionElem.textContent = item.title;
+        captionElem.hidden = false;
+      } else {
+        captionElem.textContent = "";
+        captionElem.hidden = true;
+      }
+    }
+
+    if (hasTags) {
+      tagsElem.innerHTML = "";
+      for (const tag of item.tags) {
+        const a = document.createElement("a");
+        a.className = "post-tag";
+        a.href = `${tagUrlPrefix}${tag}/`;
+        a.dataset.galleryTag = tag;
+        a.textContent = tag;
+        tagsElem.appendChild(a);
+      }
+      tagsElem.hidden = false;
+    } else {
+      tagsElem.innerHTML = "";
+      tagsElem.hidden = true;
     }
   };
 
   const openAt = (index) => {
+    if (items.length === 0) {
+      return;
+    }
     const normalized = ((index % items.length) + items.length) % items.length;
     lastIndex = normalized;
     isOpen = true;
+    updateControlsVisibility();
     renderSlide(lastIndex);
     modal.hidden = false;
     document.body.classList.add("gallery-open");
@@ -137,8 +174,79 @@ export function initGallery(root = document) {
     openAt(lastIndex + delta);
   };
 
+  const setItems = (newItems) => {
+    items = Array.isArray(newItems) ? newItems.slice() : [];
+    lastIndex = 0;
+    updateControlsVisibility();
+  };
+
+  closeBtn.addEventListener("click", close);
+  prevBtn.addEventListener("click", () => step(-1));
+  nextBtn.addEventListener("click", () => step(1));
+
+  if (onTagClick) {
+    tagsElem.addEventListener("click", (ev) => {
+      const link = ev.target.closest("a[data-gallery-tag]");
+      if (!link) {
+        return;
+      }
+      ev.preventDefault();
+      close();
+      onTagClick(link.dataset.galleryTag);
+    });
+  }
+
+  modal.addEventListener("click", (ev) => {
+    if (ev.target === modal) {
+      close();
+    }
+  });
+
+  document.addEventListener("keydown", (ev) => {
+    if (!isOpen) {
+      return;
+    }
+    if (ev.key === "Escape") {
+      ev.preventDefault();
+      close();
+    } else if (ev.key === "ArrowLeft") {
+      ev.preventDefault();
+      step(-1);
+    } else if (ev.key === "ArrowRight") {
+      ev.preventDefault();
+      step(1);
+    }
+  });
+
+  return {
+    openAt,
+    openLast: () => openAt(lastIndex),
+    close,
+    step,
+    setItems,
+  };
+}
+
+export function initGallery(root = document) {
+  const manifestElem = root.querySelector("script[data-gallery-manifest]");
+  if (!manifestElem) {
+    return null;
+  }
+
+  const items = parseManifest(manifestElem);
+  if (items.length === 0) {
+    return null;
+  }
+
+  const openButtons = Array.from(root.querySelectorAll("[data-gallery-open]"));
   for (const btn of openButtons) {
-    btn.addEventListener("click", () => openAt(lastIndex));
+    btn.hidden = false;
+  }
+
+  const controller = createGalleryModal(items);
+
+  for (const btn of openButtons) {
+    btn.addEventListener("click", () => controller.openLast());
   }
 
   const imageIndexBySrc = new Map();
@@ -163,35 +271,9 @@ export function initGallery(root = document) {
     }
     if (idx >= 0) {
       img.classList.add("gallery-clickable");
-      img.addEventListener("click", () => openAt(idx));
+      img.addEventListener("click", () => controller.openAt(idx));
     }
   }
 
-  closeBtn.addEventListener("click", close);
-  prevBtn.addEventListener("click", () => step(-1));
-  nextBtn.addEventListener("click", () => step(1));
-
-  modal.addEventListener("click", (ev) => {
-    if (ev.target === modal) {
-      close();
-    }
-  });
-
-  document.addEventListener("keydown", (ev) => {
-    if (!isOpen) {
-      return;
-    }
-    if (ev.key === "Escape") {
-      ev.preventDefault();
-      close();
-    } else if (ev.key === "ArrowLeft") {
-      ev.preventDefault();
-      step(-1);
-    } else if (ev.key === "ArrowRight") {
-      ev.preventDefault();
-      step(1);
-    }
-  });
-
-  return { openAt, close, step };
+  return controller;
 }

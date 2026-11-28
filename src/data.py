@@ -1,3 +1,4 @@
+import json
 import os
 import re
 from tomllib import loads as toml_load
@@ -55,6 +56,14 @@ class VersionEntry:
 class VersionData:
     todo: list[str]
     entries: list[VersionEntry]
+
+
+@dataclass
+class GalleryItem:
+    title: str
+    desc: str
+    image_path: str
+    tags: list[str]
 
 
 class DataLoader:
@@ -180,3 +189,28 @@ class DataLoader:
                     append_entry(k, v)
 
         return VersionData(todo=todo, entries=entries)
+
+    def load_gallery_files(self) -> list[GalleryItem]:
+        gallery_dir = os.path.join(self.data_root, "gallery")
+        entries_path = os.path.join(gallery_dir, "entries.json")
+        if not os.path.isfile(entries_path):
+            return []
+
+        with open(entries_path, "r", encoding="utf-8") as f:
+            raw = f.read()
+        # Allow trailing commas in hand-edited JSON
+        cleaned = re.sub(r",\s*([\]}])", r"\1", raw)
+        payload = json.loads(cleaned)
+
+        items: list[GalleryItem] = []
+        for entry in payload.get("data", []):
+            filename = entry["file"]
+            items.append(
+                GalleryItem(
+                    title=entry.get("title", "").strip() or "Untitled",
+                    desc=entry.get("desc", "").strip(),
+                    image_path=os.path.join(gallery_dir, filename),
+                    tags=list(entry.get("tags", [])),
+                )
+            )
+        return items

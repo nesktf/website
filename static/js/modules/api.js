@@ -45,6 +45,26 @@ export async function fetchBlogTags() {
   });
 }
 
+export async function fetchGalleryEntries() {
+  return fetch("/api/gallery.json")
+  .then(async (res) => {
+    if (!res.ok) {
+      return [];
+    }
+    return await res.json();
+  });
+}
+
+export async function fetchGalleryTags() {
+  return fetch("/api/gallery-tags.json")
+  .then(async (res) => {
+    if (!res.ok) {
+      return [];
+    }
+    return await res.json();
+  });
+}
+
 export async function fetchProjectEntries() {
   return fetch("/api/projects.json")
   .then(async (res) => {

@@ -4,6 +4,8 @@ import shutil
 from dataclasses import dataclass
 from typing import Optional, Protocol
 
+from PIL import Image, ImageOps
+
 from templ import TemplateRenderer
 
 
@@ -27,31 +29,66 @@ class ImageEntry:
 class ImageStash:
     url_prefix: str
     stash_dir: str
+    thumbs_prefix: str
+    thumbs_dir: str
     images: dict[str, ImageEntry]
+    thumbs: dict[str, ImageEntry]
 
-    def __init__(self, output_root: str, url_prefix: str = "/image/stash"):
+    def __init__(
+        self,
+        output_root: str,
+        url_prefix: str = "/image/stash",
+        thumbs_prefix: str = "/thumbs",
+    ):
         self.url_prefix = url_prefix
         self.stash_dir = os.path.join(output_root, url_prefix.lstrip("/"))
+        self.thumbs_prefix = thumbs_prefix
+        self.thumbs_dir = os.path.join(output_root, thumbs_prefix.lstrip("/"))
         self.images: dict[str, ImageEntry] = {}
+        self.thumbs: dict[str, ImageEntry] = {}
         os.makedirs(self.stash_dir, exist_ok=True)
+        os.makedirs(self.thumbs_dir, exist_ok=True)
+
+    def _hash_file(self, path: str) -> str:
+        digest = hashlib.sha256()
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                digest.update(chunk)
+        return digest.hexdigest()
 
     def store(self, path: str) -> str:
         key = os.path.abspath(path)
         if key in self.images:
             return self.images[key].url
 
-        digest = hashlib.sha256()
-        with open(path, "rb") as f:
-            for chunk in iter(lambda: f.read(1024 * 1024), b""):
-                digest.update(chunk)
-
-        name = f"{digest.hexdigest()}{os.path.splitext(path)[1].lower()}"
+        hex_digest = self._hash_file(path)
+        name = f"{hex_digest}{os.path.splitext(path)[1].lower()}"
         dest = os.path.join(self.stash_dir, name)
         if not os.path.exists(dest):
             shutil.copyfile(path, dest)
 
         url = f"{self.url_prefix}/{name}"
         self.images[key] = ImageEntry(path=path, url=url)
+        return url
+
+    def store_thumbnail(
+        self, path: str, max_size: tuple[int, int] = (320, 320)
+    ) -> str:
+        key = os.path.abspath(path)
+        if key in self.thumbs:
+            return self.thumbs[key].url
+
+        hex_digest = self._hash_file(path)
+        name = f"{hex_digest}.webp"
+        dest = os.path.join(self.thumbs_dir, name)
+        if not os.path.exists(dest):
+            with Image.open(path) as im:
+                im = ImageOps.exif_transpose(im)
+                im.thumbnail(max_size, Image.Resampling.LANCZOS)
+                im.save(dest, format="WEBP", quality=82, method=4)
+
+        url = f"{self.thumbs_prefix}/{name}"
+        self.thumbs[key] = ImageEntry(path=path, url=url)
         return url
 
 
