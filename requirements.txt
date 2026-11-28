@@ -2,3 +2,4 @@ Markdown
 Pygments
 jinja2
 Pillow
+requests
