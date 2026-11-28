@@ -269,6 +269,8 @@ class BlogPostPage:
             return f"{route}/{name}"
 
         parser = MarkdownParser(resolve=resolve)
+        content = parser.parse(self.post.contents)
+        gallery_json = json.dumps(parser.media).replace("</", "<\\/")
         entry_card = ctx.templates.render_template(
             "templ_blog_entry",
             title=self.post.title,
@@ -278,7 +280,9 @@ class BlogPostPage:
                 "%Y-%m-%d"
             ),
             tags=self.post.tags or [],
-            content=parser.parse(self.post.contents),
+            content=content,
+            gallery_count=len(parser.media),
+            gallery_json=gallery_json,
         )
         return HtmlContent(
             route=route,

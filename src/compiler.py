@@ -71,19 +71,40 @@ VIDEO_MIME = {
 
 
 class MediaCaptionProcessor(Treeprocessor):
+    def __init__(self, md: Markdown, media_items: Optional[list[dict[str, str]]] = None):
+        super().__init__(md)
+        self.media_items = media_items
+
     def _build_container(self, img: etree.Element) -> etree.Element:
         src = img.get("src", "")
         title = img.get("title", "")
+        alt = img.get("alt", "")
         ext = os.path.splitext(urlparse(src).path)[1].lower()
+        is_video = ext in VIDEO_MIME
+
+        media_idx: Optional[int] = None
+        if self.media_items is not None and src:
+            media_idx = len(self.media_items)
+            self.media_items.append(
+                {
+                    "src": src,
+                    "type": "video" if is_video else "image",
+                    "mime": VIDEO_MIME[ext] if is_video else "",
+                    "title": title,
+                    "alt": alt,
+                }
+            )
 
         container = etree.Element("div", {"class": "img-cont"})
-        if ext in VIDEO_MIME:
+        if is_video:
             video = etree.SubElement(
                 container, "video", {"controls": "controls", "loop": "loop"}
             )
             etree.SubElement(video, "source", {"src": src, "type": VIDEO_MIME[ext]})
         else:
             img.tail = None
+            if media_idx is not None:
+                img.set("data-gallery-index", str(media_idx))
             container.append(img)
 
         if title:
@@ -124,9 +145,12 @@ class MediaCaptionProcessor(Treeprocessor):
 class MarkdownParser:
     def __init__(self, resolve: Optional[Callable[[str], str]] = None):
         self.resolve = resolve if resolve else (lambda _name: "")
+        self.media: list[dict[str, str]] = []
 
     def parse(self, contents: str) -> str:
         resolve = self.resolve
+        media: list[dict[str, str]] = []
+        self.media = media
 
         class FunnyExtension(Extension):
             def extendMarkdown(self, md: Markdown):
@@ -135,7 +159,7 @@ class MarkdownParser:
                     PygmentsHighlight(md), "pygments_highlight", 25
                 )
                 md.treeprocessors.register(
-                    MediaCaptionProcessor(md), "media_caption", 15
+                    MediaCaptionProcessor(md, media), "media_caption", 15
                 )
 
         m = Markdown(extensions=[FunnyExtension()])

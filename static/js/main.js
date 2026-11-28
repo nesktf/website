@@ -2,6 +2,7 @@
 
 import { Mustache } from "./modules/mustache.js"
 import { fetchMoeCounter, fetchBlogEntries, fetchBlogTags } from "./modules/api.js";
+import { initGallery } from "./modules/gallery.js";
 
 function rollArrayItem(array) {
   return array[Math.floor(Math.random()*array.length)];
@@ -406,6 +407,7 @@ export default async function main(page_name) {
   ])
   populateRandomImage();
   randomize404();
+  initGallery();
   const callback = PAGE_CALLBACKS.get(page_name);
   if (callback) {
     callback();
