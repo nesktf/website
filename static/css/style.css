@@ -77,11 +77,24 @@ code {
   display: flex;
   flex-direction: column;
   align-items: center;
+  margin: 1em 0;
 }
 
+.img-cont img,
 .img-cont video {
-  max-width: 720px;
-  width: 100%;
+  max-width: 100%;
+  max-height: 70vh;
+  width: auto;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.img-caption {
+  margin-top: 0.4em;
+  margin-bottom: 0;
+  font-size: 0.9em;
+  text-align: center;
 }
 
 .welcome-card {

@@ -1,6 +1,10 @@
+import os
 import re
+import xml.etree.ElementTree as etree
+from urllib.parse import urlparse
 from markdown import Markdown
 from markdown.preprocessors import Preprocessor
+from markdown.treeprocessors import Treeprocessor
 from markdown.extensions import Extension
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
@@ -11,7 +15,8 @@ from typing import Callable, Optional
 
 class PygmentsHighlight(Preprocessor):
     BLOCK_MATCH = re.compile(
-        r"^```([a-zA-Z0-9_\-\+]+)?\n(.*?)^```", re.MULTILINE | re.DOTALL
+        r"^```[ \t]*([a-zA-Z0-9_\-\+#\.]+)?[ \t]*\n(.*?)^```[ \t]*$",
+        re.MULTILINE | re.DOTALL,
     )
     formatter = HtmlFormatter(
         style="nord",
@@ -59,6 +64,63 @@ class DirReplace(Preprocessor):
         ]
 
 
+VIDEO_MIME = {
+    ".mp4": "video/mp4",
+    ".webm": "video/webm",
+}
+
+
+class MediaCaptionProcessor(Treeprocessor):
+    def _build_container(self, img: etree.Element) -> etree.Element:
+        src = img.get("src", "")
+        title = img.get("title", "")
+        ext = os.path.splitext(urlparse(src).path)[1].lower()
+
+        container = etree.Element("div", {"class": "img-cont"})
+        if ext in VIDEO_MIME:
+            video = etree.SubElement(
+                container, "video", {"controls": "controls", "loop": "loop"}
+            )
+            etree.SubElement(video, "source", {"src": src, "type": VIDEO_MIME[ext]})
+        else:
+            img.tail = None
+            container.append(img)
+
+        if title:
+            caption = etree.SubElement(container, "p", {"class": "img-caption"})
+            italic = etree.SubElement(caption, "i")
+            italic.text = title
+
+        return container
+
+    def _process(self, parent: etree.Element) -> None:
+        i = 0
+        while i < len(parent):
+            elem = parent[i]
+            if (
+                elem.tag == "p"
+                and len(elem) > 0
+                and not (elem.text or "").strip()
+                and all(
+                    child.tag == "img" and not (child.tail or "").strip()
+                    for child in elem
+                )
+            ):
+                tail = elem.tail
+                containers = [self._build_container(child) for child in elem]
+                containers[-1].tail = tail
+                parent.remove(elem)
+                for offset, container in enumerate(containers):
+                    parent.insert(i + offset, container)
+                i += len(containers)
+            else:
+                self._process(elem)
+                i += 1
+
+    def run(self, root: etree.Element) -> None:
+        self._process(root)
+
+
 class MarkdownParser:
     def __init__(self, resolve: Optional[Callable[[str], str]] = None):
         self.resolve = resolve if resolve else (lambda _name: "")
@@ -71,6 +133,9 @@ class MarkdownParser:
                 md.preprocessors.register(DirReplace(md, resolve), "dir_replace", 30)
                 md.preprocessors.register(
                     PygmentsHighlight(md), "pygments_highlight", 25
+                )
+                md.treeprocessors.register(
+                    MediaCaptionProcessor(md), "media_caption", 15
                 )
 
         m = Markdown(extensions=[FunnyExtension()])

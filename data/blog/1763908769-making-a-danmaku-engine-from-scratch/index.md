@@ -18,7 +18,7 @@ videogames made by a single guy that goes by the name "ZUN". The first Touhou ga
 played was "Touhou 06 ~ The embodiment of Scarlet Devil", the first game on the series that was
 released on Windows.
 
-![th06](%%DIR%%/sittingmu.jpg "Touhou 06 title screen"){width=450 height=auto}
+![th06](%%DIR%%/sittingmu.jpg "Touhou 06 title screen")
 
 If you are not familliar with Touhou you might ask what even is the interesting thing about
 these games? Well, for me it all boils down to a few things: The characters, the music, the
@@ -30,7 +30,7 @@ games. According to the [Touhou Wiki](https://en.touhouwiki.net/wiki/Danmaku):
 > _Danmaku (弾幕, "barrage", lit. "bullet curtain") refers to a style of shoot-'em-up video game
 > featuring complex patterns of dozens to hundreds of enemy bullets._
 
-![dodging](%%DIR%%/dodging.gif "Average Touhou boss battle experience"){width=440 height=auto}
+![dodging](%%DIR%%/dodging.gif "Average Touhou boss battle experience")
 
 Touhou games can be quite difficult, they involve a lot of pattern memorization and some resource
 management regarding your lifes, available bombs and power. This is might be a reason why you can
@@ -224,7 +224,7 @@ okuu.package.start_stage {
 }
 ```
 
-![preview1](https://files.catbox.moe/iu0cxo.webm "Chiruno shooting stars"){height=auto width=auto}
+![preview1](https://files.catbox.moe/iu0cxo.webm "Chiruno shooting stars")
 
 As you can see, spawning things is very simple. You just define a sprite, a velocity vector 
 and the type of movement you want the sprite to have (in this case a simple linear movement).
@@ -310,7 +310,7 @@ okuu.package.start_stage {
 }
 ```
 
-![preview2](https://files.catbox.moe/d7h72c.webm "This master spark looks weird"){height=auto width=auto}
+![preview2](https://files.catbox.moe/d7h72c.webm "This master spark looks weird")
 
 Currently, the projectiles get cleaned up when they get out of the main stage viewport and there
 is no collision checking. I want to delay implementing them at least until I design an event
