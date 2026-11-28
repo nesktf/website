@@ -4,7 +4,7 @@ title = "Designing an optimized nullable type in C++20"
 subtitle = "Trying to design a space optimized std::optional"
 timestamp = 1761687330
 slug = "1761687330-designing-an-optimized-nullable-type-in-c++20"
-tags = ["programming", "c++"]
+tags = ["programming", "cpp"]
 +++
 ## A better nullable type (for some definition of better)
 I recall reading or hearing somewhere that Rust's Option\<T\> can be optimized in some cases

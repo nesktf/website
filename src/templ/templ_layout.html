@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <title>{{title}}</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="stylesheet" href="/css/style.css">
+    <script type="importmap">
+      {
+        "imports": {
+          "./modules/mustache.js": "/js/modules/mustache.js",
+          "./modules/api.js": "/js/modules/api.js",
+          "./modules/gallery.js": "/js/modules/gallery.js",
+          "main": "/js/main.js"
+        }
+      }
+    </script>
+  </head>
+
+  <body>
+    <header>
+      <nav class="navbar">
+        <div class="navbar-logo">
+          <a href="/">nesktf</a>
+        </div>
+        <ul class="navbar-links">
+          <li><a href="/pages">/random</a></li>
+          <li><a href="/projects">/projects</a></li>
+          <li><a href="/blog">/articles</a></li>
+          <li><a href="/about">/about-me</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <div class="main-layout">
+      <main class="main-content">
+        {{main_content}}
+      </main>
+    </div>
+
+    <footer class="main-footer">
+      <p><a href="https://github.com/nesktf/website">Source Code</a></p>
+    </footer>
+  </body>
+  <script type="module">import main from "main"; main("{{ page_name }}");</script>
+</html>

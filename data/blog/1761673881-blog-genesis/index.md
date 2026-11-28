@@ -17,7 +17,7 @@ stuff down below. Feel free to check the [source code](https://github.com/nesktf
 you are curious :p
 
 ## Images
-![kyouko](%%DIR%%/kyouko_pc.png "Kyouko likes to read the blog too"){width=auto height=auto}
+![kyouko](%%DIR%%/kyouko_pc.png "Kyouko likes to read the blog too")
 
 ## This is a latex entry
 Fourier transform

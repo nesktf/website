@@ -1,0 +1,27 @@
+<div id="ver-todo" class="card">
+  <h2>Website TODO</h2>
+    <p>Things that i want to fix or add to the website, in no particular order:</p>
+    <ul>
+    {% if todo %}
+      {% for item in todo %}
+        <li>{{item}}</li>
+      {% endfor %}
+    {% else %}
+        <li><p>Nothing planned for the time being, I guess :p</p></li>
+    {% endif %}
+    </ul>
+</div>
+
+{% for ver in versions %}
+  <div id="{{ver.number}}>" class="card">
+    <h2>{{ver.number}} - {{ver.title}}</h2>
+    <ul><li><p>Version date: {{ver.date}}</p></li></ul>
+
+    <h3>Changes</h3>
+    <ul>
+      {% for change in ver.changes %}
+        <li>{{change}}</li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endfor %}

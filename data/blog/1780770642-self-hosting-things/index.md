@@ -46,7 +46,7 @@ my library this way if I use the TV or my switch.
 For local video you have two main alternatives, Plex and Jellyfin. I went with Jellyfin since I
 don't like the idea of having to pay for having access to my own data in my own computer (lmao).
 
-![jellyfin](%%DIR%%/jellyfin.png "I have to finish my backlog, eventually"){width=750 height=auto}
+![jellyfin](%%DIR%%/jellyfin.png "I have to finish my backlog, eventually")
 
 At first I found it kind of annoying to use, sometimes it doesn't recognize your series correctly.
 Usually it either thinks is some random show that has nothing to do or just doesn't download
@@ -76,7 +76,7 @@ doesn't have a good way to synchronize my reading progress.
 Then I found Suwayomi (previously Tachidesk), which is basically just a port of Tachiyomi for
 desktops but with the added bonus that it can be used as a local server.
 
-![suwayomi](%%DIR%%/suwayomi.png "I like reading JoJo's"){width=750 height=auto}
+![suwayomi](%%DIR%%/suwayomi.png "I like reading JoJo's")
 
 Not much more to say about this one. I just think it's neat.
 
@@ -90,7 +90,7 @@ don't like to have every single project that I have made hosted on an internet w
 I had a lot of options for this one, but I just settled with cgit. It's just very easy to setup,
 and I even found out that it can be themed using some basic css.
 
-![kappagit](%%DIR%%/kappagit.png "Don't let the Yamawaro find the source code"){width=750 height=auto}
+![kappagit](%%DIR%%/kappagit.png "Don't let the Yamawaro find the source code")
 
 I just stole a css theme from [here](https://git.vidhukant.com/cgit-catppuccin/) and slapped some
 syntax highlighting. I must say it ended up looking pretty cool.
@@ -103,7 +103,7 @@ to make a silly logo just for this, I love doing stupid things like that.
 
 ## Things to improve in the future
 
-![patchy](%%DIR%%/patchy.jpg "Patchy self hosts"){width=640 height=auto}
+![patchy](%%DIR%%/patchy.jpg "Patchy self hosts")
 
 I'm debating if it's a good idea to expose these services to the internet using a reverse
 proxy or something. For things like my git repos it can be a nice way to share source code, and

@@ -1,0 +1,49 @@
+<div id="{{proj_id}}" class="card proj-entry">
+  {% if repo %}
+    <div class="proj-title-cont">
+      <h2>{{proj_name}}</h2>
+      <a href="{{repo}}">
+        <div class="tag-button">
+          <p class="tag-name">Source</p>
+        </div>
+      </a>
+    </div>
+  {% else %}
+    <h2>{{proj_name}}</h2>
+  {% endif %}
+
+  {% if image_src %}
+    <div class="proj-logo-cont">
+      <div>
+        <img class="proj-logo" src="{{image_src}}" />
+        {% if image_desc %}
+          <p style="text-align: center"><i>{{image_desc}}</i></p>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+  <div class="proj-desc">
+    {{desc}}
+  </div>
+
+  <div class="tag-container">
+    <div class="tag-list">
+      {% if lic %}
+        <div class="tag-button">
+          <p class="tag-name">{{lic}}</p>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if langs %}
+      <div class="tag-list">
+        {% for lang in langs %}
+          <div class="tag-button">
+            <img class="tag-icon" src="/image/svg/{{lang}}.svg" />
+            <p class="tag-name">{{lang}}</p>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>

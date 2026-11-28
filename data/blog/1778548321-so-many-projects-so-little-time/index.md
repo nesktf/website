@@ -22,7 +22,7 @@ or less exactly what the guide makes you do but with some changes on the code to
 and tastes, things like making a C wrapper over the code to define a clear API boundary and using
 a more functional style in the code.
 
-![vulkan_demo](https://files.catbox.moe/gsetcc.mp4 "Basic Vulkan demo"){width=600 height=auto}
+![vulkan_demo](https://files.catbox.moe/gsetcc.mp4 "Basic Vulkan demo")
 
 My first idea was to add Vulkan support to my crappy 3D graphics framework, but after putting some
 thought into it I decided to just use Vulkan directly on the project that I have currently as a
@@ -55,7 +55,7 @@ So I just went with a simple Python application using Qt, it has been a while si
 something like that to make software so I thought it would be fun. And sure enough it was, in just
 two days I made a silly little window with some basic controls to add gifs to a canvas.
 
-![keikimix_demo](https://files.catbox.moe/v2tkof.mp4 "Keikimix demo"){width=600 height=auto}
+![keikimix_demo](https://files.catbox.moe/v2tkof.mp4 "Keikimix demo")
 
 I don't even remember when was the last time I wasn't worrying about random bullshit like
 ownership, memory allocations and other low level quirks just to make a fun application. It was
@@ -88,7 +88,7 @@ recently dusted off my Nintendo Switch and installed Fedora on it; I investigate
 think that I can use CUDA to meet my needs with this project, I just need to get a webcam from
 somewhere and do some tests with that.
 
-![chiruno_switch](%%DIR%%/chiruno_switch.jpg "Cirno helped me install Fedora"){width=600 height=auto}
+![chiruno_switch](%%DIR%%/chiruno_switch.jpg "Cirno helped me install Fedora")
 
 I still don't know if this will be a viable thing to add to my project, but if it can be done I
 will absolutely do it. In the worst case scenario I will just present my original idea and that

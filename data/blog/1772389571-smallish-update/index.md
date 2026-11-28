@@ -26,7 +26,7 @@ not?). I removed a lot of unnecessary complexity that I wrote to abstract the sy
 started adding a little bit of Vulkan code, nothing special. I also made a silly little logo (?) since
 I found it funny:
 
-![shogle](%%DIR%%/shogle.gif "As shrimple as that"){width=auto height=auto}
+![shogle](%%DIR%%/shogle.gif "As shrimple as that")
 
 Another project that I started thinking about is making a local [picmix](https://www.picmix.com/) clone.
 I like doing silly images using that website so I thought it could be a fun project. This was one of the
@@ -39,7 +39,7 @@ I stumbled upon it on a SethBling video some months ago and it caught my attenti
 
 Here, take a look at a simple spring simulation:
 
-![kappa](https://files.catbox.moe/373jua.mp4 "Cirno on the resonance frequency"){width=auto height=auto}
+![kappa](https://files.catbox.moe/373jua.mp4 "Cirno on the resonance frequency")
 
 This also made me remember that I have to migrate from catbox for videos, it takes a lot of time to load
 them sometimes for me. Hopefully I can stop depending on external sites for videos when I eventually
@@ -55,9 +55,9 @@ manipulate the HTML output, so now that I've fixed it I can make things like an 
 I started working on a silly little 88x31 website button; I made two versions but still none of them
 convinced me so I might work on it a little bit more.
 
-![button1](%%DIR%%/button_thingy_ver1.png "First version"){width=auto height=auto}
+![button1](%%DIR%%/button_thingy_ver1.png "First version")
 
-![button2](%%DIR%%/button_thingy_ver2.png "Second version"){width=auto height=auto}
+![button2](%%DIR%%/button_thingy_ver2.png "Second version")
 
 The next thing after implementing the RSS generator is to fill the `pages/` section with things. I'm
 still wondering what I want to add there, so it might take a little while too.

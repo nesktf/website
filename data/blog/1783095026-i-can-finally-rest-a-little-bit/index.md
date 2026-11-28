@@ -72,9 +72,9 @@ I've also started trying to get into photography just for taking silly fumo phot
 little bit about RAW image processing, and that helps me to squeeze more juice out of my
 shitty phone camera. Here, take a look at some of the photos that I've taken:
 
-![marisa1](%%DIR%%/mari1.jpg "She's being properly educated on the arts"){width=600, height=auto}
+![marisa1](%%DIR%%/mari1.jpg "She's being properly educated on the arts")
 
-![marisa2](%%DIR%%/mari2.jpg "I'm also teaching her how to drive"){width=600, height=auto}
+![marisa2](%%DIR%%/mari2.jpg "I'm also teaching her how to drive")
 
 Expect more silly fumo photos in the future!
 

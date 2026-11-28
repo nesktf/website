@@ -1,0 +1,23 @@
+<div id="md-content" class="card">
+  <div class="card-header">
+    <h1>{{title}}</h1>
+    <p>{{subtitle}}</p>
+    <div class="post-meta-row">
+      <p class="post-meta">Published @ {{date_created}} / Modified @ {{date_modified}}</p>
+      {% if gallery_count %}
+        <button type="button" class="post-tag gallery-open-btn" data-gallery-open hidden>Gallery ({{gallery_count}})</button>
+      {% endif %}
+    </div>
+    {% if tags %}
+      <div class="post-tags">
+        {% for tag in tags %}
+          <a class="post-tag" href="/blog/{{tag}}/">{{tag}}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+  {{content}}
+  {% if gallery_count %}
+    <script type="application/json" data-gallery-manifest>{{gallery_json}}</script>
+  {% endif %}
+</div>

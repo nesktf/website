@@ -1,0 +1,78 @@
+<div class="card">
+  <h2 class="card-title">Search</h2>
+  <div class="blog-search">
+    <div class="blog-search-row">
+      <input type="text" id="blog-search-input" value="" placeholder="search for something..." />
+      <div class="blog-tag-search">
+        <input type="text" id="blog-tag-input" value="" placeholder="filter by tag..." autocomplete="off" />
+        <div id="blog-tag-suggestions" class="blog-tag-suggestions" hidden></div>
+      </div>
+    </div>
+    <noscript>
+      <p>Please enable JavaScript to use the search function!!!</p>
+      {% if all_tags %}
+        <details class="blog-noscript-tags">
+          <summary>Browse tags</summary>
+          <div class="post-tags blog-tag-filters">
+            <a class="post-tag{% if not active_tag %} post-tag-active{% endif %}" href="/blog/">All</a>
+            {% for tag in all_tags %}
+              <a class="post-tag{% if tag.active %} post-tag-active{% endif %}" href="{{ tag.url }}">{{ tag.name }}</a>
+            {% endfor %}
+          </div>
+        </details>
+      {% endif %}
+    </noscript>
+  </div>
+  <div id="blog-active-tags" class="post-tags blog-tag-filters"{% if not active_tag %} hidden{% endif %}>
+    {% if active_tag %}
+      <a class="post-tag post-tag-active" href="/blog/" data-remove-tag="{{ active_tag }}">{{ active_tag }} ×</a>
+      <a class="post-tag" href="/blog/" data-clear-tags="1">Clear</a>
+    {% endif %}
+  </div>
+</div>
+<div class="card">
+  <h2 id="blog-entries-title" class="card-title">Blog entries{% if active_tag %} — {{ active_tag }}{% endif %}</h2>
+  <div id="blog-entries" class="entry-button-cont" data-active-tag="{{ active_tag or '' }}" data-current-page="{{ current_page }}" data-page-size="{{ page_size }}">
+    {% for entry in blog_links %}
+      <a href="{{ entry.url }}">
+        <div class="entry-button">
+          <div class="tag-container">
+            <div class="entry-info">
+              <p class="entry-title">{{ entry.name }}</p>
+              <p class="entry-subtitle">{{ entry.subtitle }}</p>
+            </div>
+            <p class="tag-name">{{ entry.date }}</p>
+          </div>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+  <nav id="blog-pagination" class="blog-pagination"{% if total_pages <= 1 %} hidden{% endif %}>
+    {% if prev_url %}
+      <a class="post-tag" href="{{ prev_url }}" data-page="{{ current_page - 1 }}">&lt; Prev</a>
+    {% endif %}
+    {% for p in page_links %}
+      <a class="post-tag{% if p.active %} post-tag-active{% endif %}" href="{{ p.url }}" data-page="{{ p.number }}">{{ p.number }}</a>
+    {% endfor %}
+    {% if next_url %}
+      <a class="post-tag" href="{{ next_url }}" data-page="{{ current_page + 1 }}">Next &gt;</a>
+    {% endif %}
+  </nav>
+</div>
+{% raw %}
+<template id="templ-blog-entry">
+  {{#entries}}
+    <a href="{{url}}">
+      <div class="entry-button">
+        <div class="tag-container">
+          <div class="entry-info">
+            <p class="entry-title">{{name}}</p>
+            <p class="entry-subtitle">{{subtitle}}</p>
+          </div>
+          <p class="tag-name">{{date}}</p>
+        </div>
+      </div>
+    </a>
+  {{/entries}}
+</template>
+{% endraw %}

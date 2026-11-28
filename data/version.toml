@@ -1,13 +1,24 @@
 [TODO]
 todo = [
-  "Hash images to save some space in the long run",
   "Design the `pages/` section properly",
-  "Fix styles for inline LaTeX equations",
   "Fix inline code block formatting in markdown entries",
-  "Add a search prompt in `projects/` and `pages/`",
-  "Make a proper lexer for syntax highlighting inside markdown entries",
 	"Add an RSS feed for the blog"
 ]
+
+["v0.5.0"]
+timestamp = 1795836549
+title = "Website redesign"
+changes = [
+  "Ported the entire static generator backend to python for better library support (sorry my dear fennel u.u)",
+  "Redesigned the website a little bit",
+  "Added some extra pseudo API endpoints for tags",
+  "Added a new gallery page",
+  "Added a gallery view in blogposts",
+  "Better blog searching with and without JS",
+  "Blog tags are now useful (yay)",
+  "Fixed image resizing in blogposts",
+]
+
 
 ["v0.4.0"]
 timestamp = 1772384201

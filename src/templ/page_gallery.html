@@ -1,0 +1,56 @@
+<div class="card">
+  <h2 id="gallery-title" class="card-title">Gallery{% if active_tag %} — {{ active_tag }}{% endif %}</h2>
+  <div class="blog-search gallery-filter-bar">
+    <div class="blog-search-row">
+      <input type="text" id="gallery-search-input" value="" placeholder="search photos..." />
+      <div class="blog-tag-search">
+        <input type="text" id="gallery-tag-input" value="" placeholder="filter by tag..." autocomplete="off" />
+        <div id="gallery-tag-suggestions" class="blog-tag-suggestions" hidden></div>
+      </div>
+    </div>
+    <noscript>
+      <p>Please enable JavaScript to use the search function!!!</p>
+      {% if all_tags %}
+        <details class="blog-noscript-tags">
+          <summary>Browse tags</summary>
+          <div class="post-tags blog-tag-filters">
+            <a class="post-tag{% if not active_tag %} post-tag-active{% endif %}" href="/gallery/">All</a>
+            {% for tag in all_tags %}
+              <a class="post-tag{% if tag.active %} post-tag-active{% endif %}" href="{{ tag.url }}">{{ tag.name }}</a>
+            {% endfor %}
+          </div>
+        </details>
+      {% endif %}
+    </noscript>
+  </div>
+  <div id="gallery-active-tags" class="post-tags blog-tag-filters"{% if not active_tag %} hidden{% endif %}>
+    {% if active_tag %}
+      <a class="post-tag post-tag-active" href="/gallery/" data-remove-tag="{{ active_tag }}">{{ active_tag }} ×</a>
+      <a class="post-tag" href="/gallery/" data-clear-tags="1">Clear</a>
+    {% endif %}
+  </div>
+  <div id="gallery-grid" class="gallery-grid" data-active-tag="{{ active_tag or '' }}" data-current-page="{{ current_page }}" data-page-size="{{ page_size }}">
+    {% for item in gallery_items %}
+      <a class="gallery-tile" href="{{ item.src }}" data-gallery-index="{{ loop.index0 }}">
+        <div class="gallery-thumb-wrap">
+          <img src="{{ item.thumb }}" alt="{{ item.title }}" loading="lazy" />
+        </div>
+        <p class="gallery-tile-title">{{ item.title }}</p>
+      </a>
+    {% endfor %}
+  </div>
+  <nav id="gallery-pagination" class="blog-pagination"{% if total_pages <= 1 %} hidden{% endif %}>
+    {% if prev_url %}
+      <a class="post-tag" href="{{ prev_url }}" data-page="{{ current_page - 1 }}">&lt; Prev</a>
+    {% endif %}
+    {% for p in page_links %}
+      <a class="post-tag{% if p.active %} post-tag-active{% endif %}" href="{{ p.url }}" data-page="{{ p.number }}">{{ p.number }}</a>
+    {% endfor %}
+    {% if next_url %}
+      <a class="post-tag" href="{{ next_url }}" data-page="{{ current_page + 1 }}">Next &gt;</a>
+    {% endif %}
+  </nav>
+  {% if gallery_items %}
+    <script type="application/json" data-gallery-manifest>{{ gallery_json }}</script>
+  {% endif %}
+</div>
