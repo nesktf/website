@@ -63,6 +63,29 @@
   flex-grow: 1;
 }
 
+.entry-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 0;
+}
+
+.entry-title {
+  margin: 0;
+  color: var(--text-1);
+}
+
+.entry-subtitle {
+  margin: 0;
+  font-size: 0.85em;
+  color: var(--text-3);
+}
+
+.entry-button .tag-name {
+  white-space: nowrap;
+  margin-left: 12px;
+}
+
 .post-meta {
   margin: 4px 0 8px 0;
 }
@@ -92,4 +115,26 @@
 .post-tag:hover {
   background-color: var(--bg-4);
   border-color: var(--border-4);
+}
+
+.post-tag-active {
+  background-color: var(--bg-4);
+  border-color: var(--border-3);
+}
+
+.blog-tag-filters {
+  margin-top: 10px;
+  margin-bottom: 0;
+}
+
+.blog-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.blog-pagination[hidden] {
+  display: none;
 }

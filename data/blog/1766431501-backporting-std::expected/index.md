@@ -4,7 +4,7 @@ title = "Backporting std::expected to C++20"
 subtitle = "Getting dirty again with monads"
 timestamp = 1766431501
 slug = "1766431501-backporting-std::expected"
-tags = ["programming", "c++"]
+tags = ["programming", "cpp"]
 +++
 
 ## Why

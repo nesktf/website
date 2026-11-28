@@ -3,12 +3,12 @@ from datetime import datetime
 
 from data import DataLoader
 from pages import (
-    BlogListPage,
     BlogPostPage,
     JsonPage,
     MetaPage,
     ProjectsPage,
     StaticPage,
+    build_blog_list_pages,
 )
 from server import PageGenerator, ServerBuilder
 
@@ -36,6 +36,14 @@ def init_routes(l: DataLoader) -> list[PageGenerator]:
             "date": post.created * 1000,
         }
         for post in posts
+    ]
+    tag_counts: dict[str, int] = {}
+    for post in posts:
+        for tag in post.tags or []:
+            tag_counts[tag] = tag_counts.get(tag, 0) + 1
+    tags_api = [
+        {"name": tag, "count": count, "url": f"/blog/{tag}/"}
+        for tag, count in sorted(tag_counts.items(), key=lambda kv: (-kv[1], kv[0]))
     ]
     projects_api = [
         {
@@ -71,10 +79,13 @@ def init_routes(l: DataLoader) -> list[PageGenerator]:
         ),
         MetaPage(route="/meta", title="Website info", data=versions),
         ProjectsPage(route="/projects", title="Projects", projects=projects),
-        BlogListPage(route="/blog", title="Blog entries", posts=posts),
         JsonPage(route="/api", filename="blog.json", data=blog_api),
+        JsonPage(route="/api", filename="tags.json", data=tags_api),
         JsonPage(route="/api", filename="projects.json", data=projects_api),
     ]
+    routes.extend(
+        build_blog_list_pages(blog_root="/blog", title="Blog entries", posts=posts)
+    )
     for post in posts:
         routes.append(BlogPostPage(blog_root="/blog", post=post))
     return routes

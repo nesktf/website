@@ -4,7 +4,7 @@ title = "Making a danmaku engine from scratch"
 subtitle = "Create! - Keiki Haniyasushin"
 timestamp = 1763908769
 slug = "1763908769-making-a-danmaku-engine-from-scratch"
-tags = ["programming", "projects", "c++", "lua", "videogames", "touhou"]
+tags = ["programming", "projects", "cpp", "lua", "videogames", "touhou"]
 +++
 
 ## Introduction

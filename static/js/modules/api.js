@@ -35,6 +35,16 @@ export async function fetchBlogEntries() {
   });
 }
 
+export async function fetchBlogTags() {
+  return fetch("/api/tags.json")
+  .then(async (res) => {
+    if (!res.ok) {
+      return [];
+    }
+    return await res.json();
+  });
+}
+
 export async function fetchProjectEntries() {
   return fetch("/api/projects.json")
   .then(async (res) => {

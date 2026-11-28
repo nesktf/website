@@ -160,12 +160,90 @@ code {
 .blog-search input {
   height: 2em;
   width: 100%;
-  padding-top: 5px;
+  box-sizing: border-box;
+  padding: 4px 8px;
   border: 0px;
   background-color: var(--bg-2);
+  color: var(--text-1);
+  font-family: "ibmvga8";
+}
+
+.blog-search-row {
+  display: flex;
+  gap: 10px;
+}
+
+.blog-search-row > input {
+  flex: 2;
+  min-width: 0;
+}
+
+.blog-tag-search {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.blog-tag-suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background-color: var(--bg-5);
+  border: 2px ridge var(--border-2);
+  border-top: none;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.blog-tag-suggestions[hidden] {
+  display: none;
+}
+
+.blog-tag-suggestion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text-1);
+  font-family: "ibmvga8";
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.blog-tag-suggestion:hover,
+.blog-tag-suggestion-active {
+  background-color: var(--bg-4);
+}
+
+.blog-tag-count {
+  color: var(--text-3);
+  font-size: 0.9em;
+}
+
+.blog-noscript-tags {
+  margin-top: 8px;
+}
+
+.blog-noscript-tags summary {
+  cursor: pointer;
+  color: var(--text-1);
+}
+
+.blog-tag-filters[hidden] {
+  display: none;
 }
 
 @media screen and (max-width: 768px) {
+  .blog-search-row {
+    flex-direction: column;
+  }
   .welcome-card {
     flex-direction: column;
   }
