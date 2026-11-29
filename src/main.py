@@ -2,6 +2,7 @@ from argparse import ArgumentParser
 from data import DataLoader
 from server import PageGenerator, ServerBuilder
 from pages import (
+    AtomPage,
     BlogPostPage,
     BlogListPage,
     GalleryListPage,
@@ -11,6 +12,9 @@ from pages import (
     StaticPage,
 )
 from util import format_date
+
+WEBSITE_URL = "https://nesktf.neocities.org"
+WEBMASTER_MAIL = "nesktf@proton.me"
 
 
 def init_routes(l: DataLoader) -> list[PageGenerator]:
@@ -53,12 +57,30 @@ def init_routes(l: DataLoader) -> list[PageGenerator]:
         ProjectsPage(route="/projects", title="Projects", projects=projects),
         JsonPage.blog_api(route="/api", filename="blog.json", posts=posts),
         JsonPage.blog_tags_api(route="/api", filename="tags.json", posts=posts),
-        JsonPage.gallery_api(route="/api", filename="gallery.json", items=gallery_items),
-        JsonPage.gallery_tags_api(route="/api", filename="gallery-tags.json", items=gallery_items),
-        JsonPage.projects_api(route="/api", filename="projects.json", projects=projects),
+        JsonPage.gallery_api(
+            route="/api", filename="gallery.json", items=gallery_items
+        ),
+        JsonPage.gallery_tags_api(
+            route="/api", filename="gallery-tags.json", items=gallery_items
+        ),
+        JsonPage.projects_api(
+            route="/api", filename="projects.json", projects=projects
+        ),
+        AtomPage.blog_rss_feed(
+            route="/",
+            filename="rss.xml",
+            url=WEBSITE_URL,
+            mail=WEBMASTER_MAIL,
+            blog_root="/blog",
+            posts=posts,
+        ),
     ]
     routes.extend(BlogListPage.from_posts(blog_root="/blog", title="Blog", posts=posts))
-    routes.extend(GalleryListPage.from_items(gallery_root="/gallery", title="Gallery", items=gallery_items))
+    routes.extend(
+        GalleryListPage.from_items(
+            gallery_root="/gallery", title="Gallery", items=gallery_items
+        )
+    )
     routes.extend(BlogPostPage.from_posts(blog_root="/blog", posts=posts))
     return routes
 

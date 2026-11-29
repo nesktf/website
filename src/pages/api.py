@@ -1,19 +1,55 @@
 import json
-from server import BuildContext, HtmlContent, CopyFile
-from data import GalleryItem, PostData, ProjectData
 from typing import Any
 from collections.abc import Callable
+from server import BuildContext, HtmlContent, CopyFile
+from data import GalleryItem, PostData, ProjectData
+from util import format_atom_date
 
 
 class AtomPage:
+    RSS_HEADER = """<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+"""
     filename: str
     route: str
     content: str
 
     @classmethod
-    def rss_feed(cls, filename: str, route: str, posts: list[PostData]) -> "AtomPage":
-        content = ""
-        # TODO
+    def blog_rss_feed(
+        cls,
+        filename: str,
+        route: str,
+        url: str,
+        mail: str,
+        blog_root: str,
+        posts: list[PostData],
+    ) -> "AtomPage":
+        last_build = posts[0].created  # most recent post
+        channel = f"""  <channel>
+    <title>nesktf's blog</title>
+    <link>{url}</link>
+    <description></description>
+    <webMaster>{mail} (nesktf)</webMaster>
+    <language>en</language>
+    <lastBuildDate>{format_atom_date(last_build)}</lastBuildDate>
+    <atom:link href=\"{url}{route}{filename}\" rel=\"self\" type=\"application/rss+xml\"/>
+
+"""
+        items = ""
+        for post in posts:
+            subtitle = post.subtitle or "I'm lazy and I didn't put a subtitle here :p"
+            items += f"""    <item>
+      <title>{post.title}</title>
+      <link>{url}{blog_root}/{post.slug}</link>
+      <description>{subtitle}</description>
+      <pubDate>{format_atom_date(post.created)}</pubDate>
+"""
+            for tag in post.tags:
+                items += f"      <category>{tag}</category>\n"
+            items += "    </item>\n"
+
+        content = f"""{AtomPage.RSS_HEADER}{channel}{items}  </channel>
+</rss>"""
         return AtomPage(filename=filename, route=route, content=content)
 
     def __init__(self, filename: str, route: str, content: str):
