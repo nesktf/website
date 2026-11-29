@@ -3,14 +3,8 @@ import os
 import re
 from tomllib import loads as toml_load
 from dataclasses import dataclass
-from typing import Optional
 from enum import Enum
-
-IMAGE_EXTS = {".avif", ".gif", ".jpeg", ".jpg", ".png", ".svg", ".webp"}
-
-
-def is_image_file(path: str) -> bool:
-    return os.path.splitext(path)[1].lower() in IMAGE_EXTS
+from util import is_image_file
 
 
 class PostCategory(Enum):
@@ -22,7 +16,7 @@ class PostData:
     created: int
     modified: int
     title: str
-    subtitle: Optional[str]
+    subtitle: str | None
     tags: list[str]
     slug: str
     category: PostCategory
@@ -38,10 +32,10 @@ class ProjectData:
     name: str
     desc: str
     lang: list[str]
-    lic: Optional[str]
-    repo: Optional[str]
-    image_path: Optional[str]
-    image_desc: Optional[str]
+    lic: str | None
+    repo: str | None
+    image_path: str | None
+    image_desc: str | None
 
 
 @dataclass

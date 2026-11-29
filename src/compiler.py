@@ -10,7 +10,7 @@ from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexer import Lexer
 from pygments.lexers import get_lexer_by_name, guess_lexer
-from typing import Callable, Optional
+from collections.abc import Callable
 
 
 class PygmentsHighlight(Preprocessor):
@@ -28,7 +28,7 @@ class PygmentsHighlight(Preprocessor):
         prestyles="",
     )
 
-    def find_lexer(lang: Optional[str], code: str) -> Lexer:
+    def find_lexer(lang: str | None, code: str) -> Lexer:
         try:
             if lang:
                 return get_lexer_by_name(lang, stripall=True)
@@ -71,7 +71,7 @@ VIDEO_MIME = {
 
 
 class MediaCaptionProcessor(Treeprocessor):
-    def __init__(self, md: Markdown, media_items: Optional[list[dict[str, str]]] = None):
+    def __init__(self, md: Markdown, media_items: list[dict[str, str]] | None = None):
         super().__init__(md)
         self.media_items = media_items
 
@@ -82,7 +82,7 @@ class MediaCaptionProcessor(Treeprocessor):
         ext = os.path.splitext(urlparse(src).path)[1].lower()
         is_video = ext in VIDEO_MIME
 
-        media_idx: Optional[int] = None
+        media_idx: int | None = None
         if self.media_items is not None and src:
             media_idx = len(self.media_items)
             self.media_items.append(
@@ -143,7 +143,7 @@ class MediaCaptionProcessor(Treeprocessor):
 
 
 class MarkdownParser:
-    def __init__(self, resolve: Optional[Callable[[str], str]] = None):
+    def __init__(self, resolve: Callable[[str], str] | None = None):
         self.resolve = resolve if resolve else (lambda _name: "")
         self.media: list[dict[str, str]] = []
 

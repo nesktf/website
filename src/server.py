@@ -2,10 +2,8 @@ import hashlib
 import os
 import shutil
 from dataclasses import dataclass
-from typing import Optional, Protocol
-
+from typing import Protocol
 from PIL import Image, ImageOps
-
 from templ import TemplateRenderer
 
 
@@ -71,9 +69,7 @@ class ImageStash:
         self.images[key] = ImageEntry(path=path, url=url)
         return url
 
-    def store_thumbnail(
-        self, path: str, max_size: tuple[int, int] = (320, 320)
-    ) -> str:
+    def store_thumbnail(self, path: str, max_size: tuple[int, int] = (320, 320)) -> str:
         key = os.path.abspath(path)
         if key in self.thumbs:
             return self.thumbs[key].url
@@ -120,17 +116,17 @@ def route_to_path(output_root: str, route: str, filename: str = "index.html") ->
 
 class ServerBuilder:
     generators: list[PageGenerator]
-    template_dir: Optional[str]
+    template_dir: str | None
 
-    def __init__(self, template_dir: Optional[str] = None):
+    def __init__(self, template_dir: str | None = None):
         self.generators: list[PageGenerator] = []
         self.template_dir = template_dir
 
-    def add_generator(self, gen: PageGenerator) -> ServerBuilder:
+    def add_generator(self, gen: PageGenerator) -> "ServerBuilder":
         self.generators.append(gen)
         return self
 
-    def build(self, output_path: str, static_dir: Optional[str] = None) -> None:
+    def build(self, output_path: str, static_dir: str | None = None) -> None:
         if static_dir and os.path.isdir(static_dir):
             shutil.copytree(static_dir, output_path, dirs_exist_ok=True)
 

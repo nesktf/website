@@ -1,18 +1,16 @@
 from argparse import ArgumentParser
-from datetime import datetime
-
 from data import DataLoader
+from server import PageGenerator, ServerBuilder
 from pages import (
     BlogPostPage,
-    GalleryApiPage,
+    BlogListPage,
+    GalleryListPage,
     JsonPage,
     MetaPage,
     ProjectsPage,
     StaticPage,
-    build_blog_list_pages,
-    build_gallery_list_pages,
 )
-from server import PageGenerator, ServerBuilder
+from util import format_date
 
 
 def init_routes(l: DataLoader) -> list[PageGenerator]:
@@ -25,48 +23,9 @@ def init_routes(l: DataLoader) -> list[PageGenerator]:
         {
             "ver": v.version,
             "title": v.title,
-            "date": datetime.fromtimestamp(v.timestamp).strftime("%Y/%m/%d"),
+            "date": format_date(v.timestamp),
         }
         for v in versions.entries[:5]
-    ]
-
-    blog_api = [
-        {
-            "name": post.title,
-            "subtitle": post.subtitle,
-            "tags": post.tags,
-            "url": f"/blog/{post.slug}",
-            "date": post.created * 1000,
-        }
-        for post in posts
-    ]
-    tag_counts: dict[str, int] = {}
-    for post in posts:
-        for tag in post.tags or []:
-            tag_counts[tag] = tag_counts.get(tag, 0) + 1
-    tags_api = [
-        {"name": tag, "count": count, "url": f"/blog/{tag}/"}
-        for tag, count in sorted(tag_counts.items(), key=lambda kv: (-kv[1], kv[0]))
-    ]
-    gallery_tag_counts: dict[str, int] = {}
-    for item in gallery_items:
-        for tag in item.tags or []:
-            gallery_tag_counts[tag] = gallery_tag_counts.get(tag, 0) + 1
-    gallery_tags_api = [
-        {"name": tag, "count": count, "url": f"/gallery/{tag}/"}
-        for tag, count in sorted(
-            gallery_tag_counts.items(), key=lambda kv: (-kv[1], kv[0])
-        )
-    ]
-    projects_api = [
-        {
-            "name": project.name,
-            "lang": project.lang,
-            "license": project.lic,
-            "repo": project.repo,
-            "url": f"/projects#{project.id}",
-        }
-        for project in projects
     ]
 
     routes: list[PageGenerator] = [
@@ -92,22 +51,15 @@ def init_routes(l: DataLoader) -> list[PageGenerator]:
         ),
         MetaPage(route="/meta", title="Website info", data=versions),
         ProjectsPage(route="/projects", title="Projects", projects=projects),
-        JsonPage(route="/api", filename="blog.json", data=blog_api),
-        JsonPage(route="/api", filename="tags.json", data=tags_api),
-        GalleryApiPage(route="/api", filename="gallery.json", items=gallery_items),
-        JsonPage(route="/api", filename="gallery-tags.json", data=gallery_tags_api),
-        JsonPage(route="/api", filename="projects.json", data=projects_api),
+        JsonPage.blog_api(route="/api", filename="blog.json", posts=posts),
+        JsonPage.blog_tags_api(route="/api", filename="tags.json", posts=posts),
+        JsonPage.gallery_api(route="/api", filename="gallery.json", items=gallery_items),
+        JsonPage.gallery_tags_api(route="/api", filename="gallery-tags.json", items=gallery_items),
+        JsonPage.projects_api(route="/api", filename="projects.json", projects=projects),
     ]
-    routes.extend(
-        build_blog_list_pages(blog_root="/blog", title="Blog entries", posts=posts)
-    )
-    routes.extend(
-        build_gallery_list_pages(
-            gallery_root="/gallery", title="Gallery", items=gallery_items
-        )
-    )
-    for post in posts:
-        routes.append(BlogPostPage(blog_root="/blog", post=post))
+    routes.extend(BlogListPage.from_posts(blog_root="/blog", title="Blog", posts=posts))
+    routes.extend(GalleryListPage.from_items(gallery_root="/gallery", title="Gallery", items=gallery_items))
+    routes.extend(BlogPostPage.from_posts(blog_root="/blog", posts=posts))
     return routes
 
 
