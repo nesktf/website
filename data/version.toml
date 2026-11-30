@@ -1,8 +1,19 @@
 [TODO]
 todo = [
-  "Design the `pages/` section properly",
-  "Fix inline code block formatting in markdown entries",
-	"Add an RSS feed for the blog"
+  "Add a `/media` page",
+]
+
+["v0.6.0"]
+timestamp = 1796068661
+title = "Links and projects"
+changes = [
+  "Added the `/links` page",
+  "Removed the `/pages` page",
+  "Finally added the blog RSS feed",
+  "Added the HTML button thingy in the links page",
+  "Added an index in the index page (lol)",
+  "Redesigned the projects page",
+  "Updated some random website info",
 ]
 
 ["v0.5.0"]
