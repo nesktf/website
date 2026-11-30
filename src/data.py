@@ -8,6 +8,11 @@ from enum import Enum
 class PostCategory(Enum):
     DEFAULT = 1
 
+@dataclass
+class LinkData:
+    url: str
+    title: str
+    image: str | None = None
 
 @dataclass
 class PostData:

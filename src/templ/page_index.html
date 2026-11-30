@@ -27,31 +27,67 @@
       <p style="text-align: center"><i>Yuyuko welcomes you</i></p>
     </div>
     <div class="welcome-text">
-      <p>Hello! And welcome to my little place on the internet.</p>
-      <p>Here you can find about my programming <a href="/projects">projects</a> and some other <a href="/pages">useless things</a> related to me and the stuff that i like.</p>
-      <p>From time to time i also like to write random stuff on my <a href="/blog">blog</a>, mostly about my projects.</p>
-      <p>This page is still a work in progress, so some things might be broken or missing.</p>
+      <p>Hello! Welcome to my little place on the internet.</p>
+      <p>In this website you can find information about my programming projects and any other fun thing that I might want to share with random strangers.</p>
+      <p>From time to time I also like to write random stuff on my <a href="/blog">blog</a>.</p>
+      <p>This page is constantly being updated, so keep in mind that some things might be broken or missing sometimes.</p>
       <p>Have fun while looking around!</p>
     </div>
   </div>
 </div>
 
-<div id="meta" class="card">
+<div class="card">
+  <h2 class="card-title">Pages</h2>
+  <div class="card-content">
+    <ul>
+      <li><a class="post-tag" href="/about">/about</a> some information about me</li>
+      <li><a class="post-tag" href="/blog">/articles</a> random things that i like to write</li>
+      <li><a class="post-tag" href="/projects">/projects</a> software projects</li>
+      <li><a class="post-tag" href="/gallery">/gallery</a> photos and screenshots</li>
+      <li><a class="post-tag" href="/links">/links</a> frens and other interesting places</li>
+      <li><a class="post-tag" href="/meta">/meta</a> website information</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="card-title">Last article</h2>
+  <div class="card-content">
+    <a href="{{article.url}}">
+      <div class="entry-button">
+        <div class="tag-container">
+          <div class="entry-info">
+            <p class="entry-title">{{article.title}}</p>
+            <p class="entry-subtitle">{{article.subtitle}}</p>
+          </div>
+          <p class="tag-name">{{article.date}}</p>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+
+<div class="card">
   <h2>Visit counter</h2>
   <div id="moe-counter" class="img-cont">
     <p>Loading counter...</p>
     <noscript><p>Please enable JavaScript to view the visit counter!</p></noscript>
   </div>
+</div>
+
+<div class="card">
   <h2>Website changelog</h2>
-  {% if versions %}
-    <ul>
-      {% for detail in versions %}
-        <li>
-          <a href="/meta#{{ detail.ver }}">{{ detail.date }}: {{ detail.title }}</a>
-        </li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p>None :c</p>
-  {% endif %}
+  <div class="card-content">
+    {% if versions %}
+      <ul>
+        {% for detail in versions %}
+          <li>
+            <a href="/meta#{{ detail.ver }}">{{ detail.date }}: {{ detail.title }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>None :c</p>
+    {% endif %}
+  </div>
 </div>

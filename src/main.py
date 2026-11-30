@@ -7,6 +7,7 @@ from pages import (
     BlogListPage,
     GalleryListPage,
     JsonPage,
+    LinkPage,
     MetaPage,
     ProjectsPage,
     StaticPage,
@@ -37,7 +38,14 @@ def init_routes(l: DataLoader) -> list[PageGenerator]:
             route="/",
             title="nesktf's website",
             page="page_index",
-            args={"versions": index_versions},
+            args={"versions": index_versions,
+                  "article": {
+                      "url": f"/blog/{posts[0].slug}",
+                      "title": posts[0].title,
+                      "subtitle": posts[0].subtitle or "I'm lazy and didn't put a subtitle here :p",
+                      "date": format_date(posts[0].created),
+                      },
+                  },
             page_name="index",
         ),
         StaticPage(
@@ -50,9 +58,10 @@ def init_routes(l: DataLoader) -> list[PageGenerator]:
         StaticPage(
             route="/about", title="About me", page="page_about", page_name="about"
         ),
-        StaticPage(
-            route="/pages", title="Other pages", page="page_rand", page_name="pages"
-        ),
+        #StaticPage(
+        #    route="/pages", title="Other pages", page="page_rand", page_name="pages"
+        #),
+        LinkPage.make_page(route="/links", title="Links"),
         MetaPage(route="/meta", title="Website info", data=versions),
         ProjectsPage(route="/projects", title="Projects", projects_by_category=projects),
         JsonPage.blog_api(route="/api", filename="blog.json", posts=posts),

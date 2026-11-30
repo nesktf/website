@@ -1,0 +1,81 @@
+<div class="card">
+  <h2>Website button</h2>
+  <div class="card-content">
+    <div style="display: flex; justify-content: center; align-items: center;">
+      <a href="https://nesktf.neocities.org" target="_blank">
+        <img src="/image/butt/small_button.png" width="88" height="31"/>
+      </a>
+    </div>
+    <p>Copy and paste this HTML snippet in your website if you want to add a link to here</p>
+    <div class="code-block">
+      <pre style="line-height: 125%;">&lt;a href="https://nesktf.neocities.org"&gt;
+  &lt;img src="https://nesktf.neocities.org/image/butt/small_button.png" width="88" height="31"/&gt;
+&lt;/a&gt;</pre>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>My links</h2>
+  <a href="https://neocities.org/site/nesktf" target="_blank">
+    <div class="link-card">
+      <img src="/image/butt/neocities.gif" width="88" height=31 />
+      <div class="link-content">
+        <h3>Neocities profile</h3>
+        <p>https://neocities.org/site/nesktf</p>
+      </div>
+    </div>
+  </a>
+
+  <a href="https://github.com/nesktf" target="_blank">
+    <div class="link-card">
+      <img src="/image/butt/github.png" width="88" height=31 />
+      <div class="link-content">
+        <h3>GitHub profile</h3>
+        <p>https://github.com/nesktf</p>
+      </div>
+    </div>
+  </a>
+</div>
+
+<div class="card">
+  <h2>Frens</h2>
+  <div >
+    {% for fren in frens %}
+      <a href="{{fren.url}}" target="_blank">
+        <div class="link-card">
+          {% if fren.image %}
+            <img src="{{fren.image}}" width="88" height=31 />
+          {% else %}
+            <img src="/image/butt/default_fren.png" width="88" height=31 />
+          {% endif %}
+          <div class="link-content">
+            <h3>{{fren.title}}</h3>
+            <p>{{fren.url}}</p>
+          </div>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Random stuff</h2>
+  <div >
+    {% for link in links %}
+      <a href="{{link.url}}" target="_blank">
+        <div class="link-card">
+          {% if link.image %}
+            <img src="{{link.image}}" width="88" height=31 />
+          {% else %}
+            <img src="/image/butt/default_web.png" width="88" height=31 />
+          {% endif %}
+          <div class="link-content">
+            <h3>{{link.title}}</h3>
+            <p>{{link.url}}</p>
+          </div>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</div>

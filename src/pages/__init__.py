@@ -1,4 +1,4 @@
-from . import api, blog, gallery, meta, projects, static
+from . import api, blog, gallery, meta, projects, static, links
 
 AtomPage = api.AtomPage
 JsonPage = api.JsonPage
@@ -13,3 +13,5 @@ MetaPage = meta.MetaPage
 ProjectsPage = projects.ProjectsPage
 
 StaticPage = static.StaticPage
+
+LinkPage = links.LinkPage

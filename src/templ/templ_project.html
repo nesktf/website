@@ -25,14 +25,14 @@
             <h2>{{ proj.name }}</h2>
             <div class="proj-header-links">
               {% if proj.website %}
-                <a href="{{ proj.website }}">
+                <a href="{{ proj.website }}" target="_blank">
                   <div class="tag-button">
                     <p class="tag-name">Website</p>
                   </div>
                 </a>
               {% endif %}
               {% if proj.repo %}
-                <a href="{{ proj.repo }}">
+                <a href="{{ proj.repo }}" target="_blank">
                   <div class="tag-button">
                     <p class="tag-name">Source</p>
                   </div>
