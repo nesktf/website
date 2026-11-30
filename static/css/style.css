@@ -143,7 +143,6 @@ code {
 
 .proj-title-cont a {
   white-space: nowrap;
-  padding: 10px;
 }
 
 .proj-logo-cont {
@@ -153,8 +152,93 @@ code {
 }
 
 .proj-logo {
-  max-width: 400px;
+  max-width: 100%;
+  max-height: 60vh;
+  width: auto;
   height: auto;
+  display: block;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+.proj-header-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.projects-view {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.proj-tab-radio {
+  display: none;
+}
+
+.proj-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.proj-tab-label {
+  cursor: pointer;
+}
+
+.proj-tab-panel {
+  display: none;
+  flex-direction: column;
+  gap: 20px;
+}
+
+#proj-tab-application:checked ~ .proj-tabs-card label[for="proj-tab-application"],
+#proj-tab-game:checked ~ .proj-tabs-card label[for="proj-tab-game"],
+#proj-tab-library:checked ~ .proj-tabs-card label[for="proj-tab-library"] {
+  background-color: var(--bg-4);
+  border-color: var(--border-3);
+}
+
+#proj-tab-application:checked ~ #proj-panel-application,
+#proj-tab-game:checked ~ #proj-panel-game,
+#proj-tab-library:checked ~ #proj-panel-library {
+  display: flex;
+}
+
+.proj-carousel {
+  margin: 12px 0;
+}
+
+.proj-carousel-radio {
+  display: none;
+}
+
+.proj-carousel-slide {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+}
+
+.proj-carousel-radio:checked + .proj-carousel-slide {
+  display: flex;
+}
+
+.proj-carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.proj-carousel-controls label {
+  cursor: pointer;
+}
+
+.proj-carousel-counter {
+  color: var(--text-3);
+  font-size: 0.9em;
 }
 
 .blog-search input {

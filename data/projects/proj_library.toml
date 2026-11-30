@@ -1,0 +1,100 @@
+[[library]]
+id = "ranmath"
+name = "ran::math"
+lang = ["cpp"]
+license = "MIT"
+repo = "https://github.com/nesktf/ranmath"
+desc = """
+Linear algebra library for 3D and 2D applications written in C++20 (header only).
+
+It's a basically just a ripoff of GLM that I've made just to learn how to implement the basic 
+building blocks for a 3D or 2D game engine.
+
+I use this library in all my game engines and 3D applications.
+"""
+
+[[library.images]]
+file = "ranmath.png"
+desc = "Using shikigamis to solve lineal algebra problems!"
+
+[[library]]
+id = "chimatools"
+name = "chimatools"
+lang = ["c", "cpp", "lua"]
+license = "MIT"
+repo = "https://github.com/nesktf/chimatools"
+desc = """
+Spritesheet generation and serialization library written in C11 (with C++ and LuaJIT FFI wrappers).
+
+I made because I was tired of generating sprite atlases manually in 2D games. I just load every sprite
+ahead of time in a custom spritesheet format and embed their metadata alongside a generated sprite atlas image.
+
+I use this library in the Okuu Engine.
+"""
+
+[[library.images]]
+file = "chimatools.png"
+desc = "tenkyuu~"
+
+[[library]]
+id = "cnbt"
+name = "cnbt"
+lang = ["c", "cpp"]
+license = "GNU LGPL v2.1"
+repo = "https://github.com/nesktf/cnbt"
+desc = """
+Minecraft NBT parsing library written in C11 (with C++ wrappers).
+
+I was porting Minecraft Beta 1.7.3 to C++ and wanted to avoid using Java style OOP for loading NBT data.
+Instead of that I just encode everything in a single union, this has the benefit of avoiding extra allocations
+in integral or floating point data types.
+
+I use this library in NativeBeta.
+"""
+
+[[library]]
+id = "mmdgltf"
+name = "mmdgltf"
+lang = ["c", "cpp"]
+license = "MPL 2.0"
+repo = "https://github.com/nesktf/mmdgltf"
+desc = """
+MikuMikuDance PMD/PMX model parser written in C11 (With C++ wrappers).
+
+Optimized to convert models to a GPU friendly format using SoA vertices. It also has some extra functions to convert the models to gltf/glb.
+I made this just because I was tired of doing so many conversions before I could load MMD models in my applications, this streamlines the entire process.
+
+I use this library in MikuGL.
+"""
+
+[[library]]
+id = "ntfstl"
+name = "ntfstl"
+lang = ["cpp"]
+license = "MIT"
+repo = "https://github.com/nesktf/ntfstl"
+desc = """
+General use C++20 standard library that i use in my projects.
+
+It just has a bunch of common data structures and other nicieties to make my life easier.
+
+I use this library in most of my C++ projects.
+"""
+
+[[library]]
+id = "shogle"
+name = "ShOGLE"
+lang = ["cpp", "opengl"]
+license = "MPL-2.0"
+repo = "https://github.com/nesktf/shogle"
+desc = """
+OpenGL rendering library, I made it to learn how to use the API.
+
+The name stands for "Shrimple OpenGL Library" (or "Shitty OpenGL Library", depending on your mood :p).
+
+I used it in some projects but not anymore, I keep it around just as an archive. Nowadays I prefer using the OS rendering APIs directly.
+"""
+
+[[library.images]]
+file = "shogle.gif"
+desc = "As shrimple as that"

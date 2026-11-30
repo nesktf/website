@@ -54,7 +54,7 @@ def init_routes(l: DataLoader) -> list[PageGenerator]:
             route="/pages", title="Other pages", page="page_rand", page_name="pages"
         ),
         MetaPage(route="/meta", title="Website info", data=versions),
-        ProjectsPage(route="/projects", title="Projects", projects=projects),
+        ProjectsPage(route="/projects", title="Projects", projects_by_category=projects),
         JsonPage.blog_api(route="/api", filename="blog.json", posts=posts),
         JsonPage.blog_tags_api(route="/api", filename="tags.json", posts=posts),
         JsonPage.gallery_api(

@@ -1,9 +1,0 @@
-[PROJECT]
-name = "nxlinjoy"
-desc = """
-A simple tool that i made to use my joycons in my pc without pairing using bluetooth.
-
-It's just a simple socket connection that forwards inputs from the switch and sends them to a linux machine with some udev rules.
-"""
-lang = ["c", "cpp"]
-repo = "https://github.com/nesktf/nxlinjoy"

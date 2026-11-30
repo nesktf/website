@@ -1,0 +1,128 @@
+[[application]]
+id = "guemaps"
+name = "Güemaps"
+lang = ["kotlin"]
+license = "GNU GPL v3"
+repo = "https://github.com/nesktf/guemaps"
+website = "https://guemaps.app"
+desc = """
+Android app that i've made to track the positions of the public transport buses in my home town.
+
+I was tired of using the shitty official app that the bus company provides, it is very slow
+to use (who is the one responsible of making android apps with JS???). So I went and
+used their APIs for my own open source app.
+"""
+
+[[application.images]]
+file = "guemaps0.webp"
+desc = "It's a pretty logo, a friend of mine made it. I like it a lot."
+
+[[application.images]]
+file = "guemaps1.webp"
+desc = "The map view"
+
+[[application]]
+id = "mikugl"
+name = "MikuGL"
+lang = ["cpp"]
+license = "GNU GPLv3"
+repo = "https://github.com/nesktf/mikugl"
+desc = """
+WIP MikuMikuDance model visualizer for Linux.
+
+Mainly just a frontend for mmdgltf, I don't know yet if I will turn it into a client that is
+fully compatible with MMD. For now it just loads PMD/PMX models and puts them in a blender like grid.
+"""
+
+[[application.images]]
+file = "mikugl.png"
+desc = "Miy's models are very cute"
+
+[[application]]
+id = "pygurashify"
+name = "pygurashify"
+lang = ["python"]
+license = "MIT"
+repo = "https://github.com/nesktf/pygurashify"
+desc = """
+Simple image procesing script and GUI for adding a higurashi background style filter to any image.
+
+Just a fun thing that I did in an afternoon. Based on rwbyrocks [higurashify](https://github.com/rwbyrocks/higurashify).
+"""
+
+[[application.images]]
+file = "pygurashify.png"
+desc = "Looks funny"
+
+[[application]]
+id = "chenga_store"
+name = "Chenga Store"
+lang = ["lua", "js"]
+license = "Unlicense"
+repo = "https://github.com/nesktf/chenga_store"
+desc = """
+Very basic manga ecommerce system that I made for a university project.
+
+It uses the Lapis web framework, some HTMX forms, PicoCSS for the styles and Mustache for client side rendering.
+"""
+
+[[application.images]]
+file = "chenga_store0.png"
+desc = "CHEEEEEEEEEEEEEEENGA"
+
+[[application.images]]
+file = "chenga_store1.png"
+desc = "We only sell Touhou and JJBA mangas"
+
+[[application]]
+id = "lora_gps"
+name = "LoRa GPS tracker"
+lang = ["cpp", "opengl", "arduino"]
+license = "GNU GPL v3"
+repo = "https://github.com/nesktf/lora_gps_tracking"
+desc = """
+A position tracking system for cars that I made for a fun university project.
+
+I use two LoRa transcievers and a GPS sensor to track the position for an electric car. The system uses
+the GPS data to show a spot in a map on the recieving end.
+"""
+
+[[application.images]]
+file = "lora_gps0.png"
+desc = "Just a basic map of my uni"
+
+[[application.images]]
+file = "lora_gps1.png"
+desc = "It can also detect bakas"
+
+[[application]]
+id = "website"
+name = "This website"
+lang = ["python"]
+license = "Unlicense"
+repo = "https://github.com/nesktf/website"
+desc = """
+Generator for this webpage.
+
+It's basically just a markdown to blogpost converter with some glue to make it
+pretty in a web browser. It was originally written in fennel (Lua lisp dialect) but I ported
+it to python for better library support.
+
+Everybody says not to reinvent the wheel but I don't care. I felt like making
+my own static website generator would be a fun thing to do :p. 
+"""
+
+[[application.images]]
+file = "kyouko.png"
+desc = "Approved by Kyouko!"
+
+[[application]]
+id = "nxlinjoy"
+name = "nxlinjoy"
+lang = ["c", "cpp"]
+repo = "https://github.com/nesktf/nxlinjoy"
+desc = """
+A simple tool that I made to use my joycons in my pc without pairing them with bluetooth.
+
+It's just a simple socket connection that forwards inputs from the switch and sends them to a linux machine with some udev rules.
+"""

@@ -2,7 +2,7 @@ import json
 from typing import Any
 from collections.abc import Callable
 from server import BuildContext, HtmlContent, CopyFile
-from data import GalleryItem, PostData, ProjectData
+from data import GalleryItem, PostData, ProjectCategory, ProjectData
 from util import format_atom_date
 
 
@@ -141,18 +141,24 @@ class JsonPage:
 
     @classmethod
     def projects_api(
-        cls, filename: str, route: str, projects: list[ProjectData]
+        cls,
+        filename: str,
+        route: str,
+        projects: dict[ProjectCategory, list[ProjectData]],
     ) -> "JsonPage":
         def parse_data(ctx: BuildContext) -> Any:
             return [
                 {
                     "name": project.name,
+                    "category": project.category.value,
                     "lang": project.lang,
                     "license": project.lic,
                     "repo": project.repo,
+                    "website": project.website,
                     "url": f"/projects#{project.id}",
                 }
-                for project in projects
+                for cat_projects in projects.values()
+                for project in cat_projects
             ]
 
         return JsonPage(route=route, filename=filename, parse_data=parse_data)

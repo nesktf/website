@@ -1,10 +1,8 @@
-import json
 import os
 import re
 from tomllib import loads as toml_load
 from dataclasses import dataclass
 from enum import Enum
-from util import is_image_file
 
 
 class PostCategory(Enum):
@@ -25,17 +23,29 @@ class PostData:
     dir_path: str
 
 
+class ProjectCategory(Enum):
+    APPLICATION = "application"
+    GAME = "game"
+    LIBRARY = "library"
+
+
+@dataclass
+class ProjectImage:
+    path: str
+    desc: str | None
+
+
 @dataclass
 class ProjectData:
-    priority: int
+    category: ProjectCategory
     id: str
     name: str
     desc: str
     lang: list[str]
     lic: str | None
     repo: str | None
-    image_path: str | None
-    image_desc: str | None
+    website: str | None
+    images: list[ProjectImage]
 
 
 @dataclass
@@ -118,44 +128,48 @@ class DataLoader:
         ret.sort(key=lambda x: x.created, reverse=True)
         return ret
 
-    def load_project_files(self) -> list[ProjectData]:
+    def load_project_files(self) -> dict[ProjectCategory, list[ProjectData]]:
         proj_dir = os.path.join(self.data_root, "projects")
+        category_files = [
+            (ProjectCategory.APPLICATION, "proj_application.toml"),
+            (ProjectCategory.GAME, "proj_game.toml"),
+            (ProjectCategory.LIBRARY, "proj_library.toml"),
+        ]
 
-        def parse_project(
-            dir_path: str, filename: str, siblings: list[str]
-        ) -> ProjectData:
-            path = os.path.join(dir_path, filename)
-            stem = os.path.splitext(filename)[0]
-            name = filename.split("-")
-            image = next(
-                (
-                    os.path.join(dir_path, f)
-                    for f in siblings
-                    if os.path.splitext(f)[0] == stem and is_image_file(f)
-                ),
-                None,
-            )
-            with open(path, "r") as f:
+        ret: dict[ProjectCategory, list[ProjectData]] = {}
+        for category, filename in category_files:
+            path = os.path.join(proj_dir, filename)
+            with open(path, "r", encoding="utf-8") as f:
                 content = toml_load(f.read())
-                proj = content["PROJECT"]
-            return ProjectData(
-                priority=int(name[0]),
-                id=name[1].split(".")[0],
-                name=proj["name"],
-                desc=proj["desc"],
-                lang=proj["lang"],
-                lic=proj.get("license"),
-                repo=proj.get("repo"),
-                image_desc=proj.get("image_desc"),
-                image_path=image,
-            )
 
-        ret = []
-        for root, dirs, files in os.walk(proj_dir):
-            for f in files:
-                if f.endswith("toml"):
-                    ret.append(parse_project(proj_dir, f, files))
-        ret.sort(key=lambda x: x.priority)
+            entries = content[category.value]
+            if not entries:
+                raise ValueError(f"Project category '{category.value}' cannot be empty")
+
+            parsed: list[ProjectData] = []
+            for proj in entries:
+                images = [
+                    ProjectImage(
+                        path=os.path.join(proj_dir, img["file"]),
+                        desc=img.get("desc"),
+                    )
+                    for img in proj.get("images", [])
+                ]
+                parsed.append(
+                    ProjectData(
+                        category=category,
+                        id=proj["id"],
+                        name=proj["name"],
+                        desc=proj["desc"],
+                        lang=proj["lang"],
+                        lic=proj.get("license"),
+                        repo=proj.get("repo"),
+                        website=proj.get("website"),
+                        images=images,
+                    )
+                )
+            ret[category] = parsed
+
         return ret
 
     def load_version_file(self) -> VersionData:
@@ -186,18 +200,13 @@ class DataLoader:
 
     def load_gallery_files(self) -> list[GalleryItem]:
         gallery_dir = os.path.join(self.data_root, "gallery")
-        entries_path = os.path.join(gallery_dir, "entries.json")
-        if not os.path.isfile(entries_path):
-            return []
+        entries_path = os.path.join(gallery_dir, "entries.toml")
 
         with open(entries_path, "r", encoding="utf-8") as f:
-            raw = f.read()
-        # Allow trailing commas in hand-edited JSON
-        cleaned = re.sub(r",\s*([\]}])", r"\1", raw)
-        payload = json.loads(cleaned)
+            payload = toml_load(f.read())
 
         items: list[GalleryItem] = []
-        for entry in payload.get("data", []):
+        for entry in payload["photo"]:
             filename = entry["file"]
             items.append(
                 GalleryItem(

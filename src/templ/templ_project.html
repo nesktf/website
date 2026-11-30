@@ -1,49 +1,114 @@
-<div id="{{proj_id}}" class="card proj-entry">
-  {% if repo %}
-    <div class="proj-title-cont">
-      <h2>{{proj_name}}</h2>
-      <a href="{{repo}}">
-        <div class="tag-button">
-          <p class="tag-name">Source</p>
-        </div>
-      </a>
-    </div>
-  {% else %}
-    <h2>{{proj_name}}</h2>
-  {% endif %}
+<div id="projects-view" class="projects-view">
+  {% for cat in categories %}
+    <input
+      type="radio"
+      class="proj-tab-radio"
+      name="proj-tab"
+      id="proj-tab-{{ cat.key }}"
+      {% if loop.first %}checked{% endif %}
+    />
+  {% endfor %}
 
-  {% if image_src %}
-    <div class="proj-logo-cont">
-      <div>
-        <img class="proj-logo" src="{{image_src}}" />
-        {% if image_desc %}
-          <p style="text-align: center"><i>{{image_desc}}</i></p>
-        {% endif %}
-      </div>
+  <div class="card proj-tabs-card">
+    <div class="proj-tabs">
+      {% for cat in categories %}
+        <label class="post-tag proj-tab-label" for="proj-tab-{{ cat.key }}">{{ cat.label }}</label>
+      {% endfor %}
     </div>
-  {% endif %}
-  <div class="proj-desc">
-    {{desc}}
   </div>
 
-  <div class="tag-container">
-    <div class="tag-list">
-      {% if lic %}
-        <div class="tag-button">
-          <p class="tag-name">{{lic}}</p>
-        </div>
-      {% endif %}
-    </div>
-
-    {% if langs %}
-      <div class="tag-list">
-        {% for lang in langs %}
-          <div class="tag-button">
-            <img class="tag-icon" src="/image/svg/{{lang}}.svg" />
-            <p class="tag-name">{{lang}}</p>
+  {% for cat in categories %}
+    <div id="proj-panel-{{ cat.key }}" class="proj-tab-panel">
+      {% for proj in cat.projects %}
+        <div id="{{ proj.id }}" class="card proj-entry">
+          <div class="proj-title-cont">
+            <h2>{{ proj.name }}</h2>
+            <div class="proj-header-links">
+              {% if proj.website %}
+                <a href="{{ proj.website }}">
+                  <div class="tag-button">
+                    <p class="tag-name">Website</p>
+                  </div>
+                </a>
+              {% endif %}
+              {% if proj.repo %}
+                <a href="{{ proj.repo }}">
+                  <div class="tag-button">
+                    <p class="tag-name">Source</p>
+                  </div>
+                </a>
+              {% endif %}
+            </div>
           </div>
-        {% endfor %}
-      </div>
-    {% endif %}
-  </div>
+
+          {% if proj.images|length > 1 %}
+            <div class="proj-carousel">
+              {% for img in proj.images %}
+                <input
+                  type="radio"
+                  class="proj-carousel-radio"
+                  name="proj-carousel-{{ proj.id }}"
+                  id="proj-carousel-{{ proj.id }}-{{ loop.index0 }}"
+                  {% if loop.first %}checked{% endif %}
+                />
+                <div class="proj-carousel-slide">
+                  <img class="proj-logo" src="{{ img.src }}" alt="{{ proj.name }}" />
+                  {% if img.desc %}
+                    <p class="img-caption"><i>{{ img.desc }}</i></p>
+                  {% endif %}
+                  <div class="proj-carousel-controls">
+                    <label
+                      class="post-tag"
+                      for="proj-carousel-{{ proj.id }}-{{ (loop.index0 - 1) % proj.images|length }}"
+                    >&lt; Prev</label>
+                    <span class="proj-carousel-counter">{{ loop.index }} / {{ proj.images|length }}</span>
+                    <label
+                      class="post-tag"
+                      for="proj-carousel-{{ proj.id }}-{{ (loop.index0 + 1) % proj.images|length }}"
+                    >Next &gt;</label>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% elif proj.images|length == 1 %}
+            <div class="proj-logo-cont">
+              <div>
+                <img class="proj-logo" src="{{ proj.images[0].src }}" alt="{{ proj.name }}" />
+                {% if proj.images[0].desc %}
+                  <p class="img-caption"><i>{{ proj.images[0].desc }}</i></p>
+                {% endif %}
+              </div>
+            </div>
+          {% endif %}
+
+          <div class="proj-desc">
+            {{ proj.desc }}
+          </div>
+
+          <div class="tag-container">
+            <div class="tag-list">
+              {% if proj.lic %}
+                <div class="tag-button">
+                  <p class="tag-name">{{ proj.lic }}</p>
+                </div>
+              {% endif %}
+            </div>
+
+            {% if proj.langs %}
+              <div class="tag-list">
+                {% for lang in proj.langs %}
+                  <div class="tag-button">
+                    {% if lang.has_icon %}
+                      <img class="tag-icon" src="/image/svg/{{ lang.name }}.svg" alt="" />
+                    {% endif %}
+                    <p class="tag-name">{{ lang.name }}</p>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endfor %}
 </div>

@@ -1,0 +1,78 @@
+[[game]]
+id = "lmmx++"
+name = "LittleMaidMobEnhanced++"
+lang = ["java"]
+repo = "https://github.com/nesktf/LittleMaidMobEnhanced"
+desc = """
+A fork of LittleMaidMob (1.7.10) with extra things.
+
+The main thing in this fork is that I backported all the base models from TouhouLittleMaid and added
+some bugfixes to the original mod. I did this just to have some 2hus guarding my nuclear reactor in GTNH :p.
+"""
+
+[[game.images]]
+file = "lmmx0.png"
+desc = "Cute meidos"
+
+[[game.images]]
+file = "lmmx1.png"
+desc = "2hus in the nuclear reactor"
+
+[[game]]
+id = "miss_keikimix"
+name = "Miss Keikimix"
+lang = ["lua"]
+repo = "https://github.com/nesktf/miss_keikimix"
+license = "Unlicense"
+desc = """
+Fun little project that I made using LÖVE in an afternoon.
+
+It's a mecanography game inspired by the MrMix creepypasta, but instead of cooking related
+words it's Touhou character names.
+"""
+
+[[game.images]]
+file = "miss_keikimix.png"
+desc = "We hate pretty GUIs around here"
+
+[[game]]
+id = "nativebeta"
+name = "NativeBeta"
+lang = ["c", "cpp", "lua", "opengl", "vulkan"]
+desc = """
+WIP voxel game engine made in C++20.
+
+At first this was just a basic Minecraft Beta 1.7.3 port to C++, but I decided to ditch that idea and
+do my own thing. This is what would be my ideal Minecraft version, just a white canvas with an integrated mod API
+and some basic mechanics for crafting, construction and survival.
+
+The code is still not public, but I'll release it when I'm done implementing at least 80% of the client code.
+I plan to make versions for Linux, Windows and the Nintendo Switch (homebrew).
+"""
+
+[[game]]
+id = "kappa_engine"
+name = "Kappa Engine"
+lang = ["cpp", "vulkan"]
+repo = "https://github.com/nesktf/kappa_engine"
+desc = """
+WIP 3D game engine playground made with C++20 and Vulkan.
+
+I use it for testing systems games (rendering, physics, mechanics, etc.). I will probably use it in the
+future as a base for a game, I have some ideas that might make for a fun game.
+"""
+
+[[game]]
+id = "okuu"
+name = "Okuu Engine"
+lang = ["cpp", "opengl"]
+repo = "https://github.com/nesktf/danmaku_engine"
+desc = """
+WIP 2D Touhou-like STG game engine made with C++20, OpenGL and Lua.
+
+I liked the way in which [Taisei Project](https://taisei-project.org/) implements it's game logic
+using coroutines, so I wanted to use that idea and use it in user made stages.
+
+The idea is to do something similar to danmakufu by using user made stage scripts. The engine uses Lua as
+the scripting language since I like it a lot and we get coroutines for free.
+"""
